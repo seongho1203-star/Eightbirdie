@@ -1,0 +1,3 @@
+import {readFileSync,mkdirSync,existsSync} from 'node:fs';import {build} from 'esbuild';
+const config=JSON.parse(readFileSync('wrangler.jsonc','utf8'));if(config.name!=='eightbirdie-v2-local-test'||config.d1_databases.length!==1||config.d1_databases[0].binding!=='V2_DB'||config.d1_databases[0].database_id!=='00000000-0000-4000-8000-000000000002'||config.d1_databases[0].remote!==false||existsSync('.openai/hosting.json'))throw Error('Unsafe project/binding: STOP');
+await build({entryPoints:['src/worker.mjs'],bundle:true,format:'esm',platform:'browser',target:'es2022',outfile:'build/worker.mjs'});console.log('Worker bundle built; local-only binding verified. No publication performed.');

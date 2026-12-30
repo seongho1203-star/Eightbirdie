@@ -1,0 +1,20 @@
+{
+  "name": "eightbirdie-v2-isolated",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "setup": "node scripts/setup.mjs",
+    "dev": "node scripts/dev.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "build": "node scripts/build-hosted.mjs",
+    "test:d1": "node tests/d1-runtime.mjs",
+    "build:hosted": "node scripts/build-hosted.mjs",
+    "test:hosted": "node tests/hosted-runtime.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.12",
+    "fake-indexeddb": "^6.2.4",
+    "miniflare": "4.20260515.0",
+    "wrangler": "4.92.0"
+  }
+}

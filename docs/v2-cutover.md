@@ -1,0 +1,9 @@
+> 과거 구현·검증 이력입니다. 현재 실행·배포 방법과 미배포 변경은 루트 README와 SOURCE_STATUS.md를 확인하세요. 이 문서는 운영 변경 지시가 아닙니다.
+
+# V2 in-place cutover
+
+The owner authorized replacing V1 storage and keeping current round-2 groups. Reuse the original Site identity, DB and BUCKET bindings; do not create another D1 resource. The reviewed V2 UI replaces the active entrypoint. The initial migration only adds normalized tables. An operator-only bootstrap checks the approved original version, timestamp and application-export hash before freezing late V1 writes and atomically copying domain records plus exact raw state/push archives. Standard app access remains unavailable while legacy tables exist. A second migration may remove the old tables only after all preservation checks pass and an external private backup has been saved. Never include real records, tokens, credentials or DB files in source or this report. Remove the one-time operator secret after verification.
+
+Verified locally: 33 automated tests; isolated workerd D1 using the actual private application backup; all 33 original comparisons, stale source rejection, unverified-drop rollback, raw archive preservation, post-cutover name entry and member permission checks passed. Real iPhone/Android and real card photo checks remain unconfirmed.
+
+Recovery before old-table removal: restore the V1 worker and remove the temporary freeze condition only after preserving all transition evidence. Recovery after removal: stop V2 writes, export its new records, reconstruct the original two tables from original-club-state-row/original-push-subscriptions in legacy_records using the original v16 DDL, reconcile later V2 entries, then restore v16. Do not overwrite or discard later V2 records. Existing R2 objects are retained, not deleted. Original push values are archived but are not copied to active V2 subscriptions or exposed by the public state API.

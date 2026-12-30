@@ -1,0 +1,24 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {fixture} from './helpers.mjs';import {PARS,IDS} from '../src/rules.mjs';
+const check=(r,n=200)=>assert.equal(r.status,n,JSON.stringify(r.data));
+async function readyOpen(f){let r=await f.create();r=await f.starts(r);r=await f.ends(r);for(const g of ['A','B']){r=(await f.card(r,g)).r;check(await f.approve(r,g));r=await f.latest();}assert.equal(r.status,'open');return r;}
+test('두 조 사진 검토와 8명 정산 완료 후 참가자가 한 번 호출하면 결과·승강 스냅샷을 자동 확정한다',async()=>{
+ const f=await fixture();try{let r=await readyOpen(f);const original=(await f.get()).legacy,requestId=crypto.randomUUID(),data={roundId:r.id,revision:r.revision};const response=await f.act('round.autocomplete',data,'g8',requestId);check(response);assert.equal(response.data.finalized,true);r=await f.latest();assert.equal(r.status,'finalized');assert.equal(r.entries.length,8);assert.deepEqual(r.entries.map(e=>e.total),[73,74,75,76,77,78,79,80]);assert.equal((await f.get()).balance,0);assert.deepEqual((await f.get()).legacy,original);assert.equal(f.sqlite.prepare('SELECT COUNT(*) AS n FROM promotion_snapshots WHERE round_id=?').get(r.id).n,8);check(await f.act('round.autocomplete',data,'g8',requestId));assert.equal(f.sqlite.prepare('SELECT COUNT(*) AS n FROM result_versions WHERE round_id=?').get(r.id).n,1);
+ }finally{f.sqlite.close()}
+});
+test('카드 누락·금액 누락·정산 차액·완전 동점은 임의로 확정하지 않는다',async()=>{
+ const f=await fixture();try{let r=await f.create();let out=await f.act('round.autocomplete',{roundId:r.id,revision:r.revision},'g1');check(out);assert.equal(out.data.reason,'scores');r=await f.starts(r);for(const g of ['A','B']){r=(await f.card(r,g)).r;check(await f.approve(r,g));r=await f.latest();}out=await f.act('round.autocomplete',{roundId:r.id,revision:r.revision},'g1');assert.equal(out.data.reason,'amounts');r=await f.ends(r,[101000,100000,100000,100000,100000,100000,100000,100000]);out=await f.act('round.autocomplete',{roundId:r.id,revision:r.revision},'g1');assert.equal(out.data.reason,'balance');assert.equal((await f.latest()).status,'open');
+ check(await f.act('money.patch',{roundId:r.id,member:'g1',field:'end',value:100000,revision:r.participants.find(p=>p.member_id==='g1').money_revision},'g1'));r=await f.latest();for(const group of ['A','B']){check(await f.act('score.manual',{roundId:r.id,group,groupRevision:r.groups.find(g=>g.group_id===group).revision,confirmed:true,reason:'동점 예외 확인용 입력',rows:r.participants.filter(p=>p.group_id===group).map(p=>({member:p.member_id,values:PARS}))}));r=await f.latest();}
+ out=await f.act('round.autocomplete',{roundId:r.id,revision:r.revision},'g2');assert.equal(out.data.reason,'tie');check(await f.act('round.autocomplete',{roundId:r.id,revision:r.revision,tie:{confirmed:true,order:IDS,reason:'임의 지정 시도'}},'g2'),403);assert.equal((await f.latest()).status,'open');assert.equal(f.sqlite.prepare('SELECT COUNT(*) AS n FROM result_versions WHERE round_id=?').get(r.id).n,0);
+ }finally{f.sqlite.close()}
+});
+test('동시 자동 확정은 한 버전만 만들고 관리자가 연 확정 기록은 자동으로 닫지 않는다',async()=>{
+ const f=await fixture();try{let r=await readyOpen(f),data={roundId:r.id,revision:r.revision};const replies=await Promise.all([f.act('round.autocomplete',data,'g1'),f.act('round.autocomplete',data,'g8')]);assert(replies.some(x=>x.status===200&&x.data.finalized));assert.equal(f.sqlite.prepare('SELECT COUNT(*) AS n FROM result_versions WHERE round_id=?').get(r.id).n,1);r=await f.latest();check(await f.act('round.reopen',{roundId:r.id,revision:r.revision,confirmed:true,reason:'스코어 검토를 위한 수정'}));r=await f.latest();const out=await f.act('round.autocomplete',{roundId:r.id,revision:r.revision});check(out);assert.equal(out.data.reason,'correction');assert.equal((await f.latest()).status,'ended');assert.equal(f.sqlite.prepare('SELECT COUNT(*) AS n FROM result_entries WHERE round_id=?').get(r.id).n,8);
+ }finally{f.sqlite.close()}
+});
+
+test('화면 갱신 흐름이 준비된 사진·정산을 자동 요청하고 갱신된 확정 결과를 읽는다',async()=>{
+ const {createRoundCompletion}=await import('../../public/round-completion.js'),f=await fixture();try{let calls=0;const complete=createRoundCompletion({request:async(path,body)=>{if(path==='action')calls++;const r=await f.req(path,body,'g8');if(r.status!==200)throw Object.assign(Error(r.data.error),{status:r.status});return r.data;}});await f.create();const first=(await f.req('state',undefined,'g8')).data;await complete(first);assert.equal(calls,0);
+ let r=await f.latest();r=await f.starts(r);r=await f.ends(r);for(const g of ['A','B']){r=(await f.card(r,g)).r;check(await f.approve(r,g));r=await f.latest();}
+ const fresh=await complete((await f.req('state',undefined,'g8')).data);assert.equal(calls,1);assert.equal(fresh.member.id,'g8');assert.equal(fresh.rounds.at(-1).status,'finalized');assert.equal(fresh.rounds.at(-1).entries.length,8);await complete(fresh);assert.equal(calls,1);
+ }finally{f.sqlite.close()}
+});

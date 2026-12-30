@@ -1,0 +1,41 @@
+{
+  "version": "7",
+  "dialect": "sqlite",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "6",
+      "when": 1797290598957,
+      "tag": "0000_lowly_mandarin",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "6",
+      "when": 1798510000001,
+      "tag": "0001_v2_normalized",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1798510000002,
+      "tag": "0002_v2_live_guard",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "6",
+      "when": 1798510000003,
+      "tag": "0003_v2_cutover_protection",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "6",
+      "when": 1798510000004,
+      "tag": "0004_v2_remove_verified_legacy",
+      "breakpoints": true
+    }
+  ]
+}

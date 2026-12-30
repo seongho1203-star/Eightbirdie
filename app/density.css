@@ -1,0 +1,78 @@
+/* The club uses JTFAG's compact 12–14px text and 26–32px controls. */
+html{font-size:16px;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{font-size:13px;line-height:1.5}
+input,select{min-height:32px;height:32px;padding:5px 8px;font-size:13px;line-height:20px}
+input[type=checkbox]{width:14px;height:14px;min-height:14px;padding:0}
+textarea{font-size:13px;line-height:1.5;min-height:64px;padding:7px 8px}
+.btn{min-height:32px;font-size:12px;padding:6px 10px}.btn.sm{min-height:28px;font-size:11px;padding:4px 8px}
+.icon-btn{min-width:30px;min-height:30px}.icon-btn svg{width:16px;height:16px}
+.modal>header,.score-dialog>header,.schedule-dialog>header{min-height:44px;padding:8px 12px}.modal>header h2,.score-dialog>header h2,.schedule-dialog>header h2{font-size:15px;line-height:1.35}
+.modal-body{padding:12px;gap:8px}.field{gap:4px}.field>span{font-size:12px}.field>small{font-size:10.5px}.form-grid{gap:8px}
+.modal:not(.score-dialog) .modal-body .field>input:not([type=checkbox]),.modal:not(.score-dialog) .modal-body .field>select{height:32px;min-height:32px;font-size:13px;line-height:20px;padding:5px 8px}
+.modal:not(.score-dialog) .modal-body .field>select{padding-right:23px}.modal:not(.score-dialog) .modal-body textarea{font-size:13px;line-height:1.5}
+/* Date and time retain exactly the same height at every mobile width. */
+.round-schedule .sch-row{grid-template-columns:68px minmax(0,1fr);padding:6px 8px;gap:6px}.round-schedule .sch-row-label{font-size:12px}.round-schedule .sch-row-label small{font-size:10px}
+.round-schedule .sch-inputs select{height:28px;min-height:28px;font-size:13px;line-height:18px;padding:3px 14px 3px 4px;background-size:12px 12px}.round-schedule .sch-unit>span{font-size:11px}
+.round-schedule .sch-when{font-size:10.5px}.round-schedule .sch-block-title>label{font-size:12px}.round-schedule .sch-block-title>span{font-size:10.5px}
+.round-schedule .course-search{height:34px;min-height:34px;font-size:13.5px;line-height:20px;padding:6px 8px}.round-schedule .course-search::placeholder{font-size:12px}
+.round-schedule .course-item{font-size:12px;min-height:28px;padding:4px 8px}.round-schedule .course-results{max-height:130px}.round-schedule .course-group{font-size:10.5px;padding:4px 8px}
+.round-schedule .sub-course-chip{min-height:27px;padding:3px 8px;font-size:11.5px}.round-schedule .sub-course-hint{font-size:10.5px}
+.round-schedule .sch-extra>summary,.round-schedule .sch-extra-body details>summary{min-height:30px;font-size:11.5px;padding:6px 8px}
+.round-schedule .schedule-actions{padding:8px 10px;gap:6px}.round-schedule .schedule-actions .btn{min-height:32px;padding:6px 11px;font-size:12px}
+/* JTFAG's money inputs use 26px rows; no fixed tall table cells remain. */
+.jt-screen .jt-money-table th,.jt-screen .jt-money-table td{height:auto;padding:3px 2px;font-size:11px;line-height:1.35}.jt-screen .jt-money-table thead th{height:24px;font-size:10px}.jt-screen .jt-money-table th:first-child{font-size:12px}
+.jt-screen .money-input,.jt-screen .donate-input{height:26px!important;min-height:26px!important;font-size:12px!important;line-height:18px!important;padding:2px 3px!important;letter-spacing:-.5px}
+.jt-money-toolbar select{font-size:13px;min-height:30px;height:30px;padding:4px 24px 4px 8px}.jt-screen .money-card h3{font-size:13.5px}.jt-screen .money-result-badge{font-size:10.5px;line-height:1.4}
+.jt-screen .donate-cell{padding:4px}.jt-screen .donate-name{font-size:10.5px}.jt-screen .near-box{padding:6px}.jt-autosave{font-size:10.5px;min-height:20px}.jt-total-guide p{font-size:12px;line-height:1.6}
+/* Missions and collection stay four columns on phones. */
+.jt-screen .msn-head>span:first-child{font-size:14px}.jt-screen .msn-sub{font-size:10.5px}.jt-screen .msn-point-person{min-height:58px;padding:5px 2px}.jt-screen .msn-point-value{font-size:20px}.jt-screen .msn-point-ticket{font-size:10px}
+.jt-screen .msn-mine{padding:8px;gap:7px}.jt-screen .msn-mine-body .t{font-size:13px;line-height:1.4}.jt-screen .msn-mine-body .k,.jt-screen .msn-mine-body .h{font-size:10.5px}.jt-screen .msn-redo{min-height:27px;font-size:10.5px;padding:3px 6px}
+.jt-screen .msn-state,.jt-screen .msn-special small,.jt-screen .msn-foot{font-size:10.5px}.jt-screen .msn-special b{font-size:12px}.jt-screen .msn-special{padding:7px 0}.jt-screen .msn-ticket .big{font-size:21px}
+.jt-screen .bdg-person{min-height:48px;padding:5px 2px}.jt-screen .bdg-pname{font-size:12px}.jt-screen .bdg-pcount{font-size:10.5px}.jt-screen .bdg-place{font-size:10px}
+.jt-screen .bdg-avatar{width:40px;height:40px}.jt-screen .bdg-avatar svg{width:22px;height:22px}.jt-screen .bdg-me-name .nm{font-size:15px}.jt-screen .bdg-me-count .big{font-size:22px}.jt-screen .bdg-me-count .big span{font-size:12px}
+.jt-screen .bdg-sec-title{font-size:14px}.jt-screen .bdg-sec-sub{font-size:10.5px}.jt-screen .bdg-tile{min-height:88px;gap:3px;padding:4px 1px}.jt-screen .bdg-name{font-size:11px}.jt-screen .bdg-sub{font-size:10px}
+.jt-screen .bdg-medal.illustrated{width:54px;height:54px}.jt-screen .bdg-medal.illustrated.big{width:100px;height:100px}.jt-screen .bdg-me-bar{height:5px;margin-top:9px}
+.jt-screen.bdg-detail-body h3{font-size:18px}.jt-screen .bdg-detail-condition{font-size:13px}.jt-screen .bdg-member-row{padding:6px 0;font-size:12px}
+/* Photo recognition and manual scoring use the same compact controls. */
+.score-dialog .compact-score-table th,.score-dialog .compact-score-table td{padding:3px;font-size:12px}.score-dialog .compact-score-table thead th{padding:5px 3px;font-size:10.5px}
+.score-dialog .compact-score-table input,.score-dialog .compact-ocr-row select,.score-dialog .compact-card-options select{height:28px;min-height:28px;font-size:13px;line-height:18px;padding:3px 7px}.score-dialog .compact-ocr-row select,.score-dialog .compact-card-options select{padding-right:20px}
+.score-dialog .compact-ocr-row{min-height:28px}.score-dialog .compact-ocr-row>span,.score-dialog .compact-ocr-row>b{font-size:12px}.score-dialog .holes-grid input{height:30px;min-height:30px;font-size:13px;padding:4px 0}.score-dialog .holes-grid label{padding-top:4px;gap:4px;font-size:11px}
+.score-dialog .score-submit{min-height:46px;padding:7px 10px}.score-dialog .score-submit .btn,.score-dialog .score-submit .primary{min-height:32px;font-size:12px;padding:6px 10px}.score-submit>span:first-child{font-size:11px}
+@media(max-width:760px){
+ .topbar{min-height:46px;padding:0 9px}.mobile-brand b{font-size:18px}.topbar .profile-picker>span:not(.avatar){font-size:11px}.topbar .avatar{width:21px;height:21px}
+ .main-content{padding:10px 8px calc(76px + env(safe-area-inset-bottom));gap:8px}.page-title h1{font-size:18px}.section-heading h2{font-size:13.5px}.page-title>.btn{min-height:29px;font-size:11.5px;padding:5px 8px}
+ .home-greeting h1{font-size:17px}.home-greeting>div>span{font-size:10.5px}.home-greeting>.btn{min-height:28px;font-size:10.5px}
+ .next-round-compact{padding:10px;gap:8px}.next-round-compact h2{font-size:17px}.next-round-compact p{font-size:10.5px}.next-round-compact small{font-size:10px}.next-round-icon{width:28px;height:30px}.next-round-icon svg{width:19px;height:19px}
+ .home-overview>div{padding:7px 8px}.home-overview strong{font-size:16px}.home-overview span{font-size:10.5px}.home-team>header{padding:6px 7px}.home-team>header h2{font-size:12px}
+ .home-team-member{min-height:32px;padding:4px 6px;gap:4px}.home-team-member>span:not(.avatar){font-size:11.5px}.home-team-member>small{font-size:10px}.home-team-member>.avatar{width:19px;height:19px;font-size:9px}.home-team>footer{font-size:10px;padding:4px 6px}
+ .round-banner{padding:10px;gap:7px}.round-banner h2{font-size:18px}.round-banner p{font-size:10.5px}.round-toolbar select{height:30px;min-height:30px;font-size:13px}.round-actions .btn{min-height:29px;font-size:11.5px;padding:5px 7px}
+ table th,table td{padding:5px 4px;font-size:12px}.score-panel .avatar.small{width:19px;height:19px;font-size:9px}.record-stats .stat{min-height:56px;padding:8px 6px}.record-stats .stat>strong{font-size:17px}
+ .mobile-nav{padding-top:6px}.mobile-nav>button{min-height:46px;font-size:11px;gap:3px}.mobile-nav>button>svg{width:21px;height:21px}
+}
+@media(max-width:360px){.round-schedule .sch-row{grid-template-columns:58px minmax(0,1fr);padding:6px;gap:5px}.round-schedule .sch-inputs select{font-size:13px;padding-right:12px}.jt-screen .bdg-medal.illustrated{width:48px;height:48px}.jt-screen .bdg-medal.illustrated.big{width:100px;height:100px}}
+/* Keep Safari's focused controls legible while the surrounding page stays compact. */
+@supports(-webkit-touch-callout:none){
+ input:not([type=checkbox]):focus,select:focus,textarea:focus,.modal:not(.score-dialog) .modal-body .field>input:not([type=checkbox]):focus,.modal:not(.score-dialog) .modal-body .field>select:focus,.modal:not(.score-dialog) .modal-body textarea:focus,.round-schedule .sch-inputs select:focus,.round-schedule .course-search:focus,.jt-screen .money-input:focus,.jt-screen .donate-input:focus,.jt-money-toolbar select:focus,.score-dialog .compact-score-table input:focus,.score-dialog .compact-ocr-row select:focus,.score-dialog .compact-card-options select:focus,.score-dialog .holes-grid input:focus{font-size:16px!important}
+}
+.avatar{width:26px;height:26px}.avatar.small{width:21px;height:21px}.roundel{width:40px;height:40px}.profile-card>.avatar{width:48px;height:48px}
+.jt-screen .bdg-person{gap:1px;padding:4px 2px}.jt-screen .bdg-place{line-height:12px}.jt-screen .bdg-pname{line-height:15px}.jt-screen .bdg-pcount{line-height:13px}
+.jt-screen .msn-point-person{min-height:58px}.jt-screen .msn-point-value{line-height:20px}.jt-screen .msn-point-ticket{line-height:12px}.jt-screen .msn-point-value small{line-height:1}
+.jt-screen .msn-mine-side{gap:2px}.jt-screen .msn-state{padding:1px 3px;line-height:1.4}.jt-screen .msn-redo{height:24px;min-height:24px;padding:2px 6px}
+.jt-screen .bdg-tile{gap:2px;padding:3px 1px}.jt-screen .bdg-medal.illustrated{margin:0}.jt-screen .bdg-name{min-height:0;margin-top:0;line-height:13px}.jt-screen .bdg-sub{line-height:12px}
+html.modal-open,html.modal-open body{overscroll-behavior:none}
+.modal-shade{overscroll-behavior:none}
+.modal,.modal-body,.schedule-form-container,.score-entry-body,.course-results{overscroll-behavior:contain}
+.operation-hint{margin:0;padding:10px 12px;border-radius:8px;background:var(--mint);color:var(--green);font-size:13px;line-height:1.5}
+.operation-list{display:grid;gap:0;border-top:1px solid var(--line)}
+.operation-list p{display:grid;gap:3px;margin:0;padding:9px 0;border-bottom:1px solid var(--line);font-size:13px}
+.operation-list span{color:var(--muted);font-size:12px;line-height:1.5}
+.home-recent{margin-top:14px;padding:12px;background:#fff;border:1px solid var(--line);border-radius:9px;overflow:hidden}
+.home-recent>header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}.home-recent h2{font-size:14px;margin:0 0 3px}.home-recent header p{font-size:13px;font-weight:600;margin:0}.home-recent header small{font-size:11px;color:var(--muted)}
+.recent-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:8px}.recent-metrics>div{display:grid;gap:2px;padding:7px;background:var(--mint);border-radius:6px;text-align:center}.recent-metrics span{font-size:11px;color:var(--muted)}.recent-metrics b{font-size:15px;color:var(--green)}
+.home-recent .recent-table{width:100%;min-width:0;table-layout:fixed}.home-recent .recent-table th,.home-recent .recent-table td{padding:6px 3px;text-align:center;font-size:12px}.home-recent .recent-table th:first-child{text-align:left;width:26%}.recent-table thead th{font-size:11px;color:var(--muted);font-weight:500}.recent-table tr.is-me{background:#f0f7f1}.recent-table th small{font-size:10px;margin-left:3px;color:var(--green)}.recent-move{font-size:11px;color:var(--muted)}.recent-move.up{color:var(--green)}.recent-move.down{color:#a35e45}.recent-footnote,.recent-empty{font-size:11px;line-height:1.5;color:var(--muted);margin:8px 0 0}
+.selection-compact .home-member-static{display:flex;align-items:center;justify-content:center;gap:5px;font-size:12px}.home-team-member{cursor:default}
+@media(max-width:680px){.selection-compact .home-member-static{flex-direction:column;font-size:11px;gap:4px}}
+.tab-swipe-stage{position:fixed;z-index:35;overflow:hidden;pointer-events:none;background:var(--bg,#f4f7f3);contain:layout paint}.tab-swipe-track{position:absolute;inset:0;will-change:transform}.tab-swipe-stage .tab-swipe-page{position:absolute;min-height:100%;margin:0;box-sizing:border-box;visibility:visible;background:var(--bg,#f4f7f3)}
+/* Keep the club name and member controls outside the moving page surface. */
+html,body{overflow-x:clip;overscroll-behavior-x:none}
+.topbar{position:sticky;top:0;z-index:60;isolation:isolate;transform:none;translate:none;transition:none;background:#fff}

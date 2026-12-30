@@ -1,0 +1,52 @@
+import {IDS,names,rounds,complete,total,compare,holes,stats,balance} from './league.js';
+import {MISSION_DEFS,SPECIAL_MISSION_DEFS} from './mission-pool.js';
+export {MISSION_DEFS,SPECIAL_MISSION_DEFS};
+import {collectClubBadges,badgeTitleHolders} from './badge-engine.js';
+export function normalizeClub(s){const clean=r=>({dues:r?.dues||0,stroke:r?.stroke||0,hole:r?.hole||0});return {...s,rules:clean(s.rules),rounds:s.rounds.map(r=>({...r,...(r.moneyRules?{moneyRules:clean(r.moneyRules)}:{})})),awards:s.awards.map(a=>({...a,awards:a.awards.filter(x=>!['올해의 골퍼','독수리왕'].includes(x.title))})),roundMoney:s.roundMoney||{},diffReasons:s.diffReasons||{},missionDraws:s.missionDraws||{},mulliganUses:s.mulliganUses||{},merit:s.merit||{}}}
+export const roundScored=r=>r.attendees.length>0&&r.attendees.every(id=>total(r.scores[id])!==null);
+export function roundMoney(s,r,id){
+ const m=s.roundMoney?.[r.id]?.[id]||{},settled=roundScored(r)&&Number.isInteger(m.start)&&Number.isInteger(m.end),stroke=settled?m.end-m.start:0,donate=Number(m.donate)||0;
+ return {start:m.start??null,end:m.end??null,donate,note:m.note||'',stroke,settled,net:stroke-donate};
+}
+export function moneySummary(s,id,season=s.season){return rounds(s,season).filter(r=>r.attendees.includes(id)).reduce((a,r)=>{const m=roundMoney(s,r,id);a.stroke+=Math.min(0,m.stroke);a.donate+=m.donate;a.net+=Math.min(0,m.stroke)-m.donate;return a},{stroke:0,donate:0,net:0})}
+export function fundBalance(s){return balance(s)}
+export function moneyCheck(s,r){const values=r.attendees.map(id=>roundMoney(s,r,id)),done=values.filter(m=>m.settled).length,sum=values.reduce((a,m)=>a+m.stroke,0),reason=s.diffReasons?.[r.id]||{},explained=sum<0?['tip','near','other'].reduce((a,k)=>a+(Number(reason[k])||0),0):0;return {done,total:values.length,sum,explained,rest:sum+explained,ready:roundScored(r)&&done===values.length,scored:roundScored(r)}}
+export function personalBestUpdates(s,r){return r.attendees.flatMap(id=>{const score=total(r.scores[id]),prior=s.rounds.filter(x=>x.id!==r.id&&(x.date<r.date||x.date===r.date&&x.seq<r.seq)&&x.attendees.includes(id)).map(x=>total(x.scores[id])).filter(x=>x!==null);if(score===null||!prior.length)return [];const previous=Math.min(...prior);return score<previous?[{id,previous,score}]:[]})}
+export const holeData=(r,id)=>r?.scores[id]?.holes?.length===18&&r.scores[id].holes.every(n=>Number.isInteger(n)&&n>0)?{par:r.pars,rel:r.scores[id].holes.map((n,i)=>n-r.pars[i])}:null;
+const poolById=Object.fromEntries(MISSION_DEFS.map(m=>[m.id,m]));
+const missionText=(text,who)=>{let name=names(who),last=name.charCodeAt(name.length-1),withWord=(last-44032)%28?'과':'와';return text.replaceAll('{T}와',name+withWord).replaceAll('{T}',name)};
+export const missionKind=d=>!d.who?'개인':d.id.startsWith('vs')?'경쟁':d.id.startsWith('duo')?'협동':'응원';
+export function missionResults(s,r,id){
+ const rec=s.missionDraws?.[r.id]?.[id];if(!rec)return [];
+ return rec.slots.map(slot=>{let def=poolById[slot.id],h=holeData(r,id),o=slot.who?holeData(r,slot.who):null,ready=!!h&&(!slot.who||!!o),result=ready?def.judge(h,o,slot):null;
+ return {...slot,title:missionText(def.text,slot.who),how:def.how,kind:missionKind(def),ready,ok:result?.ok??null,got:missionText(result?.got||'18홀 기록을 기다립니다.',slot.who)};});
+}
+export function specialPoints(r,id){let h=holeData(r,id);if(!h||!r.attendees.includes(id))return [];return SPECIAL_MISSION_DEFS.map(m=>({...m,count:m.count(h)})).filter(m=>m.count>0).map(m=>({id:m.id,text:m.text,points:m.count*m.pts,count:m.count}))}
+export function missionWallet(s,id,season=null){let gained=0,spent=0,successes=0;for(let r of s.rounds){if(season&&r.season!==season)continue;let rec=s.missionDraws?.[r.id]?.[id];for(let m of missionResults(s,r,id))if(m.ok){gained+=m.lv;successes++}gained+=specialPoints(r,id).reduce((a,m)=>a+m.points,0);if(rec?.redrawn)spent+=2;spent+=5*(s.mulliganUses?.[r.id]?.includes(id)?1:0)}return {gained,spent,points:Math.max(0,gained-spent),tickets:Math.floor(Math.max(0,gained-spent)/5),successes}}
+const randomPick=list=>{if(!list.length)throw Error('미션 후보가 없습니다.');let n=crypto.getRandomValues(new Uint32Array(1))[0]/4294967296,total=list.reduce((a,x)=>a+(x.w||1),0),sum=0;return list.find(x=>(sum+=x.w||1)>n*total)||list.at(-1)};
+function candidates(s,r,id){
+ const prior=complete(s,r.season).filter(x=>x.seq<r.seq),skill=Object.fromEntries(IDS.map(m=>{let v=prior.filter(x=>x.attendees.includes(m)).slice(-5).map(x=>total(x.scores[m]));return [m,v.length>=5?Math.floor(v.reduce((a,b)=>a+b,0)/v.length):null]}));
+ const valid=IDS.filter(m=>skill[m]!==null),avg=valid.length?valid.reduce((a,m)=>a+skill[m],0)/valid.length:null;
+ return MISSION_DEFS.flatMap(def=>(def.who?r.attendees.filter(m=>m!==id):[null]).flatMap(who=>{if(def.average&&skill[id]===null)return [];let adj=0;
+ if(!def.fair&&avg!==null&&skill[id]!==null&&(!who||skill[who]!==null)){let x=!who?(skill[id]-avg)*2:def.id.startsWith('vs')?skill[id]-skill[who]:def.id.startsWith('duo')?((skill[id]+skill[who])/2-avg)*2:(skill[who]-avg)*2;adj=Math.abs(x)>=4?Math.sign(x):0}
+ return [{id:def.id,who,lv:Math.max(1,Math.min(3,def.lv+adj)),w:def.w,...(def.average?{avg:skill[id]}:{})}]}));
+}
+export function drawMissions(s,r,id){let choices=candidates(s,r,id),pairs=choices.filter(c=>c.who).flatMap(b=>choices.filter(a=>!a.who&&a.lv+b.lv>=3&&a.lv+b.lv<=4).map(a=>({a,b,w:a.w*b.w})));let pair=randomPick(pairs);return {at:new Date().toISOString(),slots:[pair.a,pair.b],redrawn:false}}
+export function redrawMission(s,r,id,index){let rec=s.missionDraws?.[r.id]?.[id];if(!rec||rec.redrawn)throw Error('다시 뽑기는 라운드당 한 번 가능합니다.');if(missionWallet(s,id).points<2)throw Error('다시 뽑기에는 포인트 2점이 필요합니다.');if(![0,1].includes(index))throw Error('다시 뽑을 미션을 선택해 주세요.');let keep=rec.slots[1-index],old=rec.slots[index],options=candidates(s,r,id).filter(c=>!!c.who===!!old.who&&c.id!==old.id&&c.lv+keep.lv>=3&&c.lv+keep.lv<=4);rec.slots[index]=randomPick(options);rec.redrawn=true;rec.redrawnAt=new Date().toISOString();}
+export function seasonTitles(s){return badgeTitleHolders(s).map(t=>({title:t.title,ids:t.holders,icon:t.icon}))}
+export function badgeCollection(s,id){return collectClubBadges(s,id)}
+export function computeSeasonAwards(s){
+ if(!complete(s).length)throw Error('확정된 라운드가 필요합니다.');if(rounds(s).some(r=>!r.result))throw Error('모든 라운드를 먼저 확정해 주세요.');if(rounds(s).some(r=>r.attendees.some(id=>!roundMoney(s,r,id).settled)))throw Error('시즌 참석자 전원의 정산 입력을 마무리해 주세요.');
+ const players=IDS.map(id=>{let p=stats(s,id),rr=complete(s).filter(r=>r.attendees.includes(id)),m=moneySummary(s,id);return {id,...p,mission:missionWallet(s,id,s.season).gained,donation:m.donate,lost:-m.stroke,peak:p.n>=2?Math.round((p.average-p.best)*100)/100:null}}).filter(p=>p.n);
+ const awards=[],add=(title,key,low,unit)=>{let eligible=players.filter(p=>p[key]!==null&&(low||p[key]>0)),value=eligible.length?(low?Math.min:Math.max)(...eligible.map(p=>p[key])):null;awards.push({title,winners:eligible.filter(p=>p[key]===value).map(p=>p.id),value:value===null?'해당 기록 없음':(Number.isInteger(value)?value:value.toFixed(1))+unit})};
+ add('평균 타수상','average',true,'타');add('라베상','best',true,'타');add('버디왕','birdie',false,'개');add('미션왕','mission',false,'점');add('인생경기상','peak',false,'타 개선');add('헌신왕','donation',false,'원');add('기부왕','lost',false,'원');
+ const merit=s.merit?.[s.season];awards.push({title:'공로상',winners:merit?.member?[merit.member]:[],value:merit?.note||'관리자 지정 전'});
+
+ return {season:s.season,at:new Date().toISOString(),awards};
+}
+
+export function applyMoneyField(s,d){
+ const r=s.rounds.find(r=>r.id===d.id);if(!r||!r.attendees.includes(d.member))throw Error('참석자 이름을 확인해 주세요.');if(s.awards.some(a=>a.season===r.season))throw Error('시상 발표를 취소한 뒤 정산을 수정해 주세요.');
+ if(!['start','end','donate'].includes(d.key))throw Error('금액 항목을 확인해 주세요.');const valid=Number.isInteger(d.value)&&d.value>=0&&d.value<=1e9;if(!valid&&!(d.key!=='donate'&&d.value===null))throw Error('0원 이상의 금액을 입력해 주세요.');s.roundMoney??={};s.roundMoney[r.id]??={};const old=s.roundMoney[r.id][d.member]||{},current=old[d.key]??(d.key==='donate'?0:null);
+ if(d.expected!==current)throw Object.assign(Error('다른 기기에서 같은 금액을 수정했습니다. 최신 금액을 확인해 주세요.'),{status:409});s.roundMoney[r.id][d.member]={...old,[d.key]:d.value,at:new Date().toISOString()};return s.roundMoney[r.id][d.member];
+}

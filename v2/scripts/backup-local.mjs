@@ -1,0 +1,2 @@
+import {openLocal} from './local-db.mjs';import {mkdirSync,chmodSync} from 'node:fs';import path from 'node:path';
+const db=openLocal();mkdirSync('.local/backups',{recursive:true,mode:0o700});const file=path.resolve('.local/backups/v2-'+Date.now()+'.sqlite');db.sqlite.prepare('VACUUM INTO ?').run(file);chmodSync(file,0o600);db.sqlite.close();console.log('Private local backup created in .local/backups (contents excluded from deliverables).');
