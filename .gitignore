@@ -1,0 +1,74 @@
+# Dependencies
+/node_modules/
+/.pnp
+.pnp.*
+# Keep authored Yarn tooling if the project adopts Yarn.
+/.yarn/*
+!/.yarn/patches/
+!/.yarn/plugins/
+!/.yarn/releases/
+!/.yarn/versions/
+
+# Generated builds and framework state
+/dist/
+/.next/
+/.vinext/
+/out/
+next-env.d.ts
+*.tsbuildinfo
+
+# Test output
+/coverage/
+
+# Package-manager logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+
+# Local environment and keys
+.env*
+!.env.example
+.dev.vars*
+*.pem
+
+# Checkout-local tool state
+/.wrangler/
+/.sites-runtime/
+
+# Workspace scaffolding and publication archives
+/.agents/
+/.codex/
+/outputs/
+/work/
+
+# OS metadata
+.DS_Store
+
+v2/.local/
+v2/node_modules/
+v2/build/
+v2/.wrangler/
+
+/public/releases/
+
+# Private records and portable development output
+**/.local/
+**/node_modules/
+**/dist/
+**/.wrangler/
+**/.sites-runtime/
+*.sqlite
+*.sqlite-*
+*.db
+*.db-*
+*.key
+*.p12
+*.pfx
+/backups/
+/private/
+/uploads/
+*.zip
+/v2/public/fixtures/preview-state.json
+/docs/*runtime-results.json
+/docs/*test-output.txt
