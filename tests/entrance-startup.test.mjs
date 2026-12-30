@@ -25,9 +25,9 @@ test('다른 멤버의 캐시를 입장 계급으로 노출하지 않는다',()=
  const f=startup('g8');assert(!bootEntrance(f.win,f.doc).isOpen());assert.equal(f.shown.length,0);
 });
 
-test('피닉스 캐시는 독수리와 다른 전용 그림을 즉시 표시한다',()=>{
+test('불사조 캐시는 독수리와 다른 전용 그림을 즉시 표시한다',()=>{
  const f=startup('g2',{id:'g2',name:'서승진',rank:1});bootEntrance(f.win,f.doc);const poster=f.shown[0],art=poster.querySelector('.greet-art');
- assert.equal(poster.querySelector('.greet-rank').textContent,'피닉스');assert.equal(art.children[0].src,'/ranks/phoenix.webp');assert.equal(art.children[0].draggable,false);
+ assert.equal(poster.querySelector('.greet-rank').textContent,'불사조');assert.equal(art.children[0].src,'/ranks/phoenix.webp');assert.equal(art.children[0].draggable,false);
 });
 test('입장 포스터는 선택·이미지 끌기·문맥 메뉴를 차단하고 키보드로 한 번만 닫힌다',()=>{
  const f=startup(),entrance=bootEntrance(f.win,f.doc),poster=f.shown[0];assert.equal(poster.tagName,'DIV');assert.equal(poster.attributes.role,'button');assert.equal(poster.tabIndex,0);
