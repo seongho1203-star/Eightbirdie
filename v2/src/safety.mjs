@@ -1,6 +1,6 @@
 import {fail} from './rules.mjs';
 export const TEST_TAG='eightbirdie-v2-isolated';
-export const LIVE_PROJECT='REPLACE_WITH_NEW_ISOLATED_SITE_PROJECT_ID';
+export const LIVE_PROJECT='ayqgsgjpbcziwpdeufpw';
 export const INPLACE_PROJECT='REPLACE_WITH_NEW_SITE_PROJECT_ID';
 export const isInPlace=e=>e.MODE==='inplace-v2'&&e.PROJECT_TAG==='eightbirdie-v2-inplace-approved'&&e.V2_PROJECT_ID===INPLACE_PROJECT&&e.DB&&e.V2_DB===e.DB&&typeof e.V2_INSTANCE_ID==='string'&&e.V2_INSTANCE_ID.length>=24;
 export function resolveRuntime(e){return e.MODE==='inplace-v2'&&e.PROJECT_TAG==='eightbirdie-v2-inplace-approved'&&e.V2_PROJECT_ID===INPLACE_PROJECT&&e.DB&&!e.V2_DB?{...e,V2_DB:e.DB}:e}

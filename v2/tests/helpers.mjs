@@ -2,7 +2,9 @@ import {DatabaseSync} from 'node:sqlite';import {readFileSync} from 'node:fs';im
 import {adapter} from '../scripts/local-db.mjs';import {migrateLegacy} from '../scripts/migrate-legacy.mjs';import {syntheticLegacy} from '../scripts/fixture.mjs';import {IDS,PARS} from '../src/rules.mjs';import worker from '../src/worker.mjs';import {hash} from '../src/db.mjs';
 export const schema=()=>readFileSync(new URL('../migrations/001_normalized.sql',import.meta.url),'utf8').split('\n').filter(x=>x.trim());
 export async function fixture(existingDb,dispatch){
- const sqlite=existingDb?null:new DatabaseSync(':memory:'),db=existingDb||adapter(sqlite);for(const line of schema())await db.prepare(line).run();await db.prepare("INSERT OR IGNORE INTO safety_guard VALUES(1,'local-synthetic-v2','test')").run();
+ // EB_DB=postgres 이면 같은 테스트를 Supabase와 같은 Postgres 엔진에서 돌린다.
+ if(!existingDb&&process.env.EB_DB==='postgres')existingDb=await (await import('../../supabase/tests/pg.mjs')).pgDb();
+ const sqlite=existingDb?(existingDb.pg?existingDb.sqlite:null):new DatabaseSync(':memory:'),db=existingDb||adapter(sqlite);for(const line of schema())await db.prepare(line).run();await db.prepare("INSERT OR IGNORE INTO safety_guard VALUES(1,'local-synthetic-v2','test')").run();
  const codes=Object.fromEntries(IDS.map(id=>[id,crypto.randomUUID()]));await migrateLegacy(db,syntheticLegacy(),{codes});
  const env={MODE:'test',PROJECT_TAG:'eightbirdie-v2-isolated',TEST_DB_TOKEN:'local-synthetic-v2',V2_DB:db,ASSETS:{fetch:()=>new Response('static')}};
  const send=dispatch||((url,options)=>worker.fetch(new Request(url,options),env)),cookies={},passwords=Object.fromEntries(IDS.map(id=>[id,crypto.randomUUID()]));

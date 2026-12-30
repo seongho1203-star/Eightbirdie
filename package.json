@@ -15,7 +15,10 @@
     "setup:local": "node scripts/setup-local.mjs",
     "dev:local": "node scripts/dev-local.mjs",
     "test": "node --test tests/*.test.mjs v2/tests/*.test.mjs",
-    "assets:build": "node scripts/build-achievement-assets.mjs && node scripts/build-module-map.mjs"
+    "assets:build": "node scripts/build-achievement-assets.mjs && node scripts/build-module-map.mjs",
+    "build:pages": "node scripts/build-pages.mjs",
+    "build:function": "node scripts/build-function.mjs",
+    "test:postgres": "node supabase/tests/run-postgres.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.7.0",
@@ -48,6 +51,7 @@
   "devDependencies": {
     "@cloudflare/vite-plugin": "1.37.1",
     "@cloudflare/workers-types": "4.20260515.1",
+    "@electric-sql/pglite": "^0.6.4",
     "@tailwindcss/postcss": "4.2.1",
     "@types/node": "22.19.19",
     "@types/react": "19.2.14",

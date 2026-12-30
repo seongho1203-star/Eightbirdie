@@ -13,6 +13,8 @@
 
 위 수정은 소스에만 들어 있습니다. 운영 반영은 수행하지 않았습니다.
 
+4. 화면은 GitHub Pages, 서버와 DB는 Supabase로 옮기는 작업 중입니다. 새 사이트는 아직 열지 않았고 기존 ChatGPT 사이트는 그대로입니다. 구성은 [SUPABASE.md](SUPABASE.md)를 봅니다.
+
 ## 개발용 정리
 
 - 현재 root 화면과 동일한 모듈을 로컬 합성 API와 함께 실행하는 `setup:local`·`dev:local`을 추가했습니다.

@@ -72,3 +72,4 @@ v2/.wrangler/
 /v2/public/fixtures/preview-state.json
 /docs/*runtime-results.json
 /docs/*test-output.txt
+/site/

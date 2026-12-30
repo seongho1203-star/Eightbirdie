@@ -2,7 +2,7 @@ import webpush from 'web-push';
 import {one,all,stmt,hash} from './db.mjs';
 import {fail} from './rules.mjs';
 import {admin} from './auth.mjs';
-const origin='https://eightbirdie-league.shinseongho.chatgpt.site',decode=row=>row&&JSON.parse(row.payload_json);
+const origin='https://seongho1203-star.github.io',decode=row=>row&&JSON.parse(row.payload_json);
 async function put(db,key,value){const text=JSON.stringify(value);return stmt(db,'INSERT INTO legacy_records(source_key,payload_json,source_hash) VALUES(?,?,?) ON CONFLICT(source_key) DO UPDATE SET payload_json=excluded.payload_json,source_hash=excluded.source_hash',key,text,await hash(text)).run();}
 async function vapid(db){let row=await one(db,"SELECT payload_json FROM legacy_records WHERE source_key='push:vapid'");if(!row){const keys=webpush.generateVAPIDKeys(),text=JSON.stringify(keys);await stmt(db,"INSERT OR IGNORE INTO legacy_records(source_key,payload_json,source_hash) VALUES('push:vapid',?,?)",text,await hash(text)).run();row=await one(db,"SELECT payload_json FROM legacy_records WHERE source_key='push:vapid'");}return decode(row);}
 export function validPushSubscription(sub){try{const url=new URL(sub.endpoint),allowed=url.hostname==='fcm.googleapis.com'||url.hostname==='web.push.apple.com'||url.hostname.endsWith('.push.apple.com')||url.hostname==='updates.push.services.mozilla.com'||url.hostname.endsWith('.notify.windows.com');return url.protocol==='https:'&&url.port===''&&!url.username&&!url.password&&allowed&&/^[A-Za-z0-9_-]{87}=?$/.test(sub.keys?.p256dh||'')&&/^[A-Za-z0-9_-]{22}={0,2}$/.test(sub.keys?.auth||'');}catch{return false;}}
