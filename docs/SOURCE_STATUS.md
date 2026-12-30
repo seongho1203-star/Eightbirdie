@@ -2,8 +2,10 @@
 
 - 기준: 에잇버디 운영 v36, 원본 커밋 `d0025a065335b8b02de34889fbc250e10b6b69ac`.
 - 이전 날짜: 2026-12-30, Asia/Seoul.
-- 새 기준 저장소: `seongho1203-star/Eightbirdie`, 비공개, `main`.
+- 새 기준 저장소: `seongho1203-star/Eightbirdie`, 공개, `main`.
 - 이 커밋의 준비·업로드에서는 운영 사이트를 배포하거나 운영 DB·R2 데이터를 변경하지 않았습니다. 운영 사이트와 새 GitHub 저장소 사이에 자동 배포도 설정하지 않았습니다.
+
+> 2026-12-30: 운영을 GitHub Pages + Supabase로 옮겼습니다([SUPABASE.md](SUPABASE.md)). 아래 '미배포'는 예전 ChatGPT 사이트 기준이며 새 사이트에는 모두 들어 있습니다.
 
 ## 이 저장소에만 있는 미배포 변경
 
@@ -13,7 +15,7 @@
 
 위 수정은 소스에만 들어 있습니다. 운영 반영은 수행하지 않았습니다.
 
-4. 화면은 GitHub Pages, 서버와 DB는 Supabase로 옮기는 작업 중입니다. 새 사이트는 아직 열지 않았고 기존 ChatGPT 사이트는 그대로입니다. 구성은 [SUPABASE.md](SUPABASE.md)를 봅니다.
+4. 화면은 GitHub Pages, 서버와 DB는 Supabase로 옮겼습니다. 기존 ChatGPT 사이트와 기록은 이어지지 않습니다. 구성은 [SUPABASE.md](SUPABASE.md)를 봅니다.
 
 ## 개발용 정리
 
