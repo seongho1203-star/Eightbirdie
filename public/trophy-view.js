@@ -1,8 +1,8 @@
 import {MEMBERS,names,total,rounds} from './legacy/league.js';
 import {achievementArt} from './legacy/achievement-art.js';
 export const TROPHIES=[
- {title:'올해의 골퍼',rule:'8개 계급의 점수 합(1위 7점~8위 0점) · 동점은 독수리 횟수, 낮은 시즌 평균 순'},
- {title:'독수리왕',rule:'시즌 독수리 계급을 가장 많이 달성한 멤버'},
+ {title:'올해의 골퍼',rule:'8개 계급의 점수 합(1위 7점~8위 0점) · 동점은 불사조 횟수, 낮은 시즌 평균 순'},
+ {title:'불사조왕',rule:'시즌 불사조 계급을 가장 많이 달성한 멤버'},
  {title:'평균 타수상',rule:'시즌 평균 타수가 가장 낮은 멤버'},
  {title:'라베상',rule:'시즌 한 라운드 최저타를 기록한 멤버'},
  {title:'버디왕',rule:'시즌 버디를 가장 많이 기록한 멤버'},

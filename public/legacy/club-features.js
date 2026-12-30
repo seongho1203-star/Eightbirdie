@@ -24,11 +24,13 @@ export function missionResults(s,r,id){
 export function specialPoints(r,id){let h=holeData(r,id);if(!h||!r.attendees.includes(id))return [];return SPECIAL_MISSION_DEFS.map(m=>({...m,count:m.count(h)})).filter(m=>m.count>0).map(m=>({id:m.id,text:m.text,points:m.count*m.pts,count:m.count}))}
 export function missionWallet(s,id,season=null){let gained=0,spent=0,successes=0;for(let r of s.rounds){if(season&&r.season!==season)continue;let rec=s.missionDraws?.[r.id]?.[id];for(let m of missionResults(s,r,id))if(m.ok){gained+=m.lv;successes++}gained+=specialPoints(r,id).reduce((a,m)=>a+m.points,0);if(rec?.redrawn)spent+=2;spent+=5*(s.mulliganUses?.[r.id]?.includes(id)?1:0)}return {gained,spent,points:Math.max(0,gained-spent),tickets:Math.floor(Math.max(0,gained-spent)/5),successes}}
 const randomPick=list=>{if(!list.length)throw Error('미션 후보가 없습니다.');let n=crypto.getRandomValues(new Uint32Array(1))[0]/4294967296,total=list.reduce((a,x)=>a+(x.w||1),0),sum=0;return list.find(x=>(sum+=x.w||1)>n*total)||list.at(-1)};
+// 실력 보정: 확정된 최근 5경기까지의 평균(기록이 하나만 있어도 사용)으로 별을 조정한다.
+// 타수 차가 4타 이상이면 한 단계, 12타 이상이면 두 단계다. 별은 받는 순간 기록에 고정된다.
 function candidates(s,r,id){
- const prior=complete(s,r.season).filter(x=>x.seq<r.seq),skill=Object.fromEntries(IDS.map(m=>{let v=prior.filter(x=>x.attendees.includes(m)).slice(-5).map(x=>total(x.scores[m]));return [m,v.length>=5?Math.floor(v.reduce((a,b)=>a+b,0)/v.length):null]}));
+ const prior=complete(s,r.season).filter(x=>x.seq<r.seq),skill=Object.fromEntries(IDS.map(m=>{let v=prior.filter(x=>x.attendees.includes(m)).slice(-5).map(x=>total(x.scores[m]));return [m,v.length?Math.floor(v.reduce((a,b)=>a+b,0)/v.length):null]})),full=prior.filter(x=>x.attendees.includes(id)).length>=5;
  const valid=IDS.filter(m=>skill[m]!==null),avg=valid.length?valid.reduce((a,m)=>a+skill[m],0)/valid.length:null;
- return MISSION_DEFS.flatMap(def=>(def.who?r.attendees.filter(m=>m!==id):[null]).flatMap(who=>{if(def.average&&skill[id]===null)return [];let adj=0;
- if(!def.fair&&avg!==null&&skill[id]!==null&&(!who||skill[who]!==null)){let x=!who?(skill[id]-avg)*2:def.id.startsWith('vs')?skill[id]-skill[who]:def.id.startsWith('duo')?((skill[id]+skill[who])/2-avg)*2:(skill[who]-avg)*2;adj=Math.abs(x)>=4?Math.sign(x):0}
+ return MISSION_DEFS.flatMap(def=>(def.who?r.attendees.filter(m=>m!==id):[null]).flatMap(who=>{if(def.average&&(skill[id]===null||!full))return [];let adj=0;
+ if(!def.fair&&avg!==null&&skill[id]!==null&&(!who||skill[who]!==null)){let x=!who?(skill[id]-avg)*2:def.id.startsWith('vs')?skill[id]-skill[who]:def.id.startsWith('duo')?((skill[id]+skill[who])/2-avg)*2:(skill[who]-avg)*2;adj=Math.sign(x)*(Math.abs(x)>=12?2:Math.abs(x)>=4?1:0)}
  return [{id:def.id,who,lv:Math.max(1,Math.min(3,def.lv+adj)),w:def.w,...(def.average?{avg:skill[id]}:{})}]}));
 }
 export function drawMissions(s,r,id){let choices=candidates(s,r,id),pairs=choices.filter(c=>c.who).flatMap(b=>choices.filter(a=>!a.who&&a.lv+b.lv>=3&&a.lv+b.lv<=4).map(a=>({a,b,w:a.w*b.w})));let pair=randomPick(pairs);return {at:new Date().toISOString(),slots:[pair.a,pair.b],redrawn:false}}
@@ -40,10 +42,10 @@ export function computeSeasonAwards(s){
  const players=IDS.map(id=>{let p=stats(s,id),rr=complete(s).filter(r=>r.attendees.includes(id)),m=moneySummary(s,id);return {id,...p,mission:missionWallet(s,id,s.season).gained,donation:m.donate,lost:-m.stroke,peak:p.n>=2?Math.round((p.average-p.best)*100)/100:null}}).filter(p=>p.n);
  const awards=[],add=(title,key,low,unit)=>{let eligible=players.filter(p=>p[key]!==null&&(low||p[key]>0)),value=eligible.length?(low?Math.min:Math.max)(...eligible.map(p=>p[key])):null;awards.push({title,winners:eligible.filter(p=>p[key]===value).map(p=>p.id),value:value===null?'해당 기록 없음':(Number.isInteger(value)?value:value.toFixed(1))+unit})};
  add('평균 타수상','average',true,'타');add('라베상','best',true,'타');add('버디왕','birdie',false,'개');add('미션왕','mission',false,'점');add('인생경기상','peak',false,'타 개선');add('헌신왕','donation',false,'원');add('기부왕','lost',false,'원');
- const rankScores=players.map(p=>({...p,points:rrFor(p.id).reduce((n,r)=>n+8-(r.result.standings?.find(x=>x.id===p.id)?.rank||8),0),eagles:rrFor(p.id).filter(r=>r.result.standings?.find(x=>x.id===p.id)?.rank===2).length}));
+ const rankScores=players.map(p=>({...p,points:rrFor(p.id).reduce((n,r)=>n+8-(r.result.standings?.find(x=>x.id===p.id)?.rank||8),0),firsts:rrFor(p.id).filter(r=>r.result.standings?.find(x=>x.id===p.id)?.rank===1).length}));
  function rrFor(id){return complete(s).filter(r=>r.attendees.includes(id))}
- const bestEagles=Math.max(0,...rankScores.map(p=>p.eagles));awards.push({title:'독수리왕',winners:rankScores.filter(p=>bestEagles>0&&p.eagles===bestEagles).map(p=>p.id),value:bestEagles?'독수리 '+bestEagles+'회':'해당 기록 없음'});
- const cmp=(a,b)=>b.points-a.points||b.eagles-a.eagles||Math.round(a.average*100)-Math.round(b.average*100),ranked=rankScores.slice().sort(cmp);awards.push({title:'올해의 골퍼',winners:ranked[0]?.points>0?ranked.filter(p=>cmp(p,ranked[0])===0).map(p=>p.id):[],value:ranked.length?'계급 점수 '+ranked[0].points+'점':'해당 기록 없음'});
+ const bestFirsts=Math.max(0,...rankScores.map(p=>p.firsts));awards.push({title:'불사조왕',winners:rankScores.filter(p=>bestFirsts>0&&p.firsts===bestFirsts).map(p=>p.id),value:bestFirsts?'불사조 '+bestFirsts+'회':'해당 기록 없음'});
+ const cmp=(a,b)=>b.points-a.points||b.firsts-a.firsts||Math.round(a.average*100)-Math.round(b.average*100),ranked=rankScores.slice().sort(cmp);awards.push({title:'올해의 골퍼',winners:ranked[0]?.points>0?ranked.filter(p=>cmp(p,ranked[0])===0).map(p=>p.id):[],value:ranked.length?'계급 점수 '+ranked[0].points+'점':'해당 기록 없음'});
  const merit=s.merit?.[s.season];awards.push({title:'공로상',winners:merit?.member?[merit.member]:[],value:merit?.note||'관리자 지정 전'});
 
  return {season:s.season,at:new Date().toISOString(),awards};

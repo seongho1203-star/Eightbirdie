@@ -12,8 +12,8 @@ test('추가한 JTFAG 뱃지 원본 파일의 내용이 일치한다',()=>{
     assert.equal(createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex'),expected);
   }
 });
-test('참새와 불사조 뱃지가 각 그림에 맞는 시트를 사용한다',()=>{
-  for(const [id,sheet] of [['sparrow1','humour'],['sparrow2','humour'],['phoenix','titles']]){
+test('불사조 등극은 원본 불사조 메달을 사용한다',()=>{
+  for(const [id,sheet] of [['phoenix1','titles']]){
     const html=achievementArt('badge',id);
     assert(html.includes('/achievements/rank-'+sheet+'-atlas.webp'));
     assert(html.includes('data-achievement-id="'+id+'"'));

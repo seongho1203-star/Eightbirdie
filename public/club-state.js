@@ -9,7 +9,7 @@ export function toClubState(state){
   if(record.kind==='merit')merit[record.season]=record.value;
   if(record.kind==='awards'){const at=awards.findIndex(a=>a.season===record.season);if(at>=0)awards.splice(at,1);if(record.value)awards.push(record.value)}
  }
- const rounds=state.rounds.map(r=>({id:r.id,seq:r.seq,season:schedule[r.id]?.season||r.played_on.slice(0,4),date:r.played_on,time:schedule[r.id]?.time||'',course:r.course,out:schedule[r.id]?.out_course||'',into:schedule[r.id]?.in_course||'',pars:r.pars,attendees:r.participants.map(p=>p.member_id),scores:Object.fromEntries(r.participants.map(p=>{
+ const rounds=state.rounds.map(r=>({id:r.id,seq:r.seq,season:schedule[r.id]?.season||r.played_on.slice(0,4),date:r.played_on,time:schedule[r.id]?.time||'',course:r.course,out:schedule[r.id]?.out_course||'',into:schedule[r.id]?.in_course||'',pars:r.pars,attendees:r.participants.map(p=>p.member_id),teams:{a:r.participants.filter(p=>p.group_id==='A').map(p=>p.member_id),b:r.participants.filter(p=>p.group_id==='B').map(p=>p.member_id)},scores:Object.fromEntries(r.participants.map(p=>{
   const holes=Array(18).fill(null);for(const h of r.scores.filter(h=>h.member_id===p.member_id))holes[h.hole-1]=h.strokes;
   return [p.member_id,{holes,total:holes.every(v=>v!==null)?holes.reduce((n,v)=>n+v,0):r.entries.find(x=>x.member_id===p.member_id)?.total??null,mulligans:mulliganUses[r.id]?.includes(p.member_id)?1:0}];
  })),result:r.status==='finalized'?{after:{a:r.participants.filter(p=>p.group_id==='A').map(p=>p.member_id),b:r.participants.filter(p=>p.group_id==='B').map(p=>p.member_id)},standings:r.entries.map(p=>({id:p.member_id,rank:p.rank,group:p.group_id.toLowerCase(),move:'잔류'})),up:[],down:[]}:null}));

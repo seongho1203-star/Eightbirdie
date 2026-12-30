@@ -6,8 +6,8 @@ const atlases={
  4:{file:'/achievements/rank-humour-atlas.webp',width:1086,height:1448}
 };
 export function rankBadgeArt(id,tier=''){
- const level=tier==='골드'?3:tier==='실버'?2:1,key=art[id+':'+level]?id+':'+level:id,item=art[key];if(!item)return '';
+ const level=tier==='골드'?3:tier==='실버'?2:1,source=id==='phoenix1'?'phoenix':id,key=art[id+':'+level]?id+':'+level:source,item=art[key];if(!item)return '';
  const [sheet,x,y,w,h]=item.rect,atlas=atlases[sheet];if(!atlas)return '';
  const side=Math.max(w,h),pct=n=>Number(n.toFixed(5));
- return `<span class="collection-art rank-badge-art jtfag-art" data-achievement-id="${key}" aria-hidden="true"><span class="jtfag-art-window" style="position:absolute;overflow:hidden;clip-path:${item.cutout};left:${pct((side-w)/side*50)}%;top:${pct((side-h)/side*50)}%;width:${pct(w/side*100)}%;height:${pct(h/side*100)}%"><img src="${atlas.file}" alt="" loading="lazy" decoding="async" draggable="false" width="${atlas.width}" height="${atlas.height}" style="position:absolute;max-width:none;max-height:none;left:${pct(-x/w*100)}%;top:${pct(-y/h*100)}%;width:${pct(atlas.width/w*100)}%;height:${pct(atlas.height/h*100)}%"></span></span>`;
+ return `<span class="collection-art rank-badge-art jtfag-art" data-achievement-id="${source===id?key:id}" aria-hidden="true"><span class="jtfag-art-window" style="position:absolute;overflow:hidden;clip-path:${item.cutout};left:${pct((side-w)/side*50)}%;top:${pct((side-h)/side*50)}%;width:${pct(w/side*100)}%;height:${pct(h/side*100)}%"><img src="${atlas.file}" alt="" loading="lazy" decoding="async" draggable="false" width="${atlas.width}" height="${atlas.height}" style="position:absolute;max-width:none;max-height:none;left:${pct(-x/w*100)}%;top:${pct(-y/h*100)}%;width:${pct(atlas.width/w*100)}%;height:${pct(atlas.height/h*100)}%"></span></span>`;
 }

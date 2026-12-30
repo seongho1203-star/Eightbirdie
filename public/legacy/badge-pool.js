@@ -329,8 +329,8 @@ export const BADGE_GROUPS=[
         "tier": "silver",
         "icon": "rings",
         "name": "올클리어",
-        "cond": "8명 모두 성공",
-        "desc": "한 라운드에서 8명 모두 받은 미션을 다 성공"
+        "cond": "우리 조 4명 모두 성공",
+        "desc": "한 라운드에서 우리 조 4명이 모두 받은 미션을 다 성공"
       },
       {
         "id": "mKing",
@@ -437,12 +437,12 @@ export const BADGE_GROUPS=[
 ];
 
 BADGE_GROUPS.find(g=>g.id==='life').items.push(
- {id:'eagle1',kind:'life',tier:'bronze',icon:'eagle',name:'독수리 등극',cond:'독수리 1회',desc:'처음으로 독수리 계급 달성'},
- {id:'eagle2',kind:'life',tier:'silver',icon:'eagle',name:'독수리 2연속',cond:'2경기 연속',desc:'2경기 연속 독수리 계급 달성'},
- {id:'eagle3',kind:'life',tier:'gold',icon:'eagle',name:'독수리 3연속',cond:'3경기 연속',desc:'3경기 연속 독수리 계급 달성'},
- {id:'eagle5',kind:'life',tier:'legend',icon:'crown',name:'독수리 5연속',cond:'전설',desc:'5경기 연속 독수리 계급 달성'});
-BADGE_GROUPS.find(g=>g.id==='tier').items.push({id:'eagles',kind:'tier',icon:'trophy',name:'독수리 단골',unit:'독수리',count:'회',steps:[3,5,10],desc:'통산 독수리 계급 횟수'});
-BADGE_GROUPS.find(g=>g.id==='title').items.push({id:'phoenix',kind:'title',icon:'flame',name:'불사조',desc:'올해 직전 차수 상위 계급을 상대로 최다승'});
+ {id:'phoenix1',kind:'life',tier:'bronze',icon:'flame',name:'불사조 등극',cond:'불사조 1회',desc:'처음으로 불사조 계급 달성'},
+ {id:'phoenix2',kind:'life',tier:'silver',icon:'flame',name:'불사조 2연속',cond:'2경기 연속',desc:'2경기 연속 불사조 계급 달성'},
+ {id:'phoenix3',kind:'life',tier:'gold',icon:'flame',name:'불사조 3연속',cond:'3경기 연속',desc:'3경기 연속 불사조 계급 달성'},
+ {id:'phoenix5',kind:'life',tier:'legend',icon:'crown',name:'불사조 5연속',cond:'전설',desc:'5경기 연속 불사조 계급 달성'});
+BADGE_GROUPS.find(g=>g.id==='tier').items.push({id:'phoenixes',kind:'tier',icon:'trophy',name:'불사조 단골',unit:'불사조',count:'회',steps:[3,5,10],desc:'통산 불사조 계급 횟수'});
+BADGE_GROUPS.find(g=>g.id==='title').items.push({id:'upset',kind:'title',icon:'trending-up',name:'하극상',desc:'올해 직전 차수 상위 계급을 상대로 최다승'});
 BADGE_GROUPS.find(g=>g.id==='tease').items.push(
- {id:'sparrow1',kind:'life',tier:'tease',icon:'bird',name:'참새 추락',cond:'참새 1회',desc:'처음으로 참새 계급'},
- {id:'sparrow2',kind:'life',tier:'tease',icon:'bird',name:'참새 2연속',cond:'2경기 연속',desc:'2경기 연속 참새 계급'});
+ {id:'compost1',kind:'life',tier:'tease',icon:'leaf',name:'거름 추락',cond:'거름 1회',desc:'처음으로 거름 계급'},
+ {id:'compost2',kind:'life',tier:'tease',icon:'leaf',name:'거름 2연속',cond:'2경기 연속',desc:'2경기 연속 거름 계급'});

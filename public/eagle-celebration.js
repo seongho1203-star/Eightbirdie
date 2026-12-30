@@ -1,5 +1,5 @@
-const EAGLE_HERO_URL='/ranks/eagle-trophy.webp';
-// 독수리 대관식 — 원본 일러스트의 날개 관절, 순차 공개, 순차 공개 연출.
+const EAGLE_HERO_URL='/ranks/phoenix.webp';
+// 불사조 대관식 — 원본 일러스트의 날개 관절과 순차 공개 연출.
 // 계급·점수·확인 기록은 변경하지 않는다. 자동 1회 판정은 ui-effects.js에서 유지한다.
 const EAGLE_CORONATION_THEMES = Object.freeze({
     3:{className:'gold',title:'명예의 전당',motto:'왕의 귀환',accent:'#edc874',light:'#fff0be'},
@@ -18,9 +18,9 @@ function coronationEagleRig(url, id) {
     const image = `<image href="${coronationEscape(url)}" width="1000" height="1000"/>`;
     return `<svg class="ec-rig" viewBox="0 0 1000 1000" aria-hidden="true" focusable="false">
         <defs>
-            <clipPath id="ec-left-${id}"><path d="M0 0H370V225L365 285 406 340 437 405 421 505 392 590 340 660 278 719 180 735H0Z"/></clipPath>
-            <clipPath id="ec-right-${id}"><path d="M660 0H1000V740H760L680 680 631 591 610 505 587 423 608 362 659 315Z"/></clipPath>
-            <clipPath id="ec-body-${id}"><path d="M365 140H680V317L643 346 618 365 624 423 674 476 700 590 734 696 740 785 1000 1000H0V850H250L261 751 299 675 320 590 331 515 346 458 390 405 409 350 360 315Z"/></clipPath>
+            <clipPath id="ec-left-${id}"><path d="M0 0H303V120L340 230 350 285 420 330V620L300 760H150L120 780H0Z"/></clipPath>
+            <clipPath id="ec-right-${id}"><path d="M1000 0H680V140L672 230 690 290 640 340V620L740 770H1000Z"/></clipPath>
+            <clipPath id="ec-body-${id}"><path d="M303 0H680V140L672 230 690 290 715 400 720 480 700 600 770 690 775 750 850 780 1000 1000H0L120 780 150 760 235 745 230 690 320 600 300 480 325 400 350 285 340 230 303 120Z"/></clipPath>
         </defs>
         <g class="ec-wing ec-wing-left"><g clip-path="url(#ec-left-${id})">${image}</g></g>
         <g class="ec-wing ec-wing-right"><g clip-path="url(#ec-right-${id})">${image}</g></g>
@@ -67,7 +67,7 @@ function showEagleCoronation(name, rounds, streak = 3) {
     overlay.className = `celebrate-overlay eagle-coronation ec-${theme.className}`;
     overlay.style.setProperty('--ec-accent',theme.accent); overlay.style.setProperty('--ec-light',theme.light);
     overlay.setAttribute('role','dialog'); overlay.setAttribute('aria-modal','true');
-    overlay.setAttribute('aria-label',`${safeName} · 독수리 ${streak}연속 대관식`);
+    overlay.setAttribute('aria-label',`${safeName} · 불사조 ${streak}연속 대관식`);
     const particles = Array.from({length:28},(_,i)=>`<i class="ec-ember" style="--x:${(i*37)%100}%;--dx:${(i%2?1:-1)*(12+i%8)}cqw;--delay:${(i%7)*.34}s;--time:${3+i%4*.45}s;--turn:${i*43}deg"></i>`).join('');
     overlay.innerHTML = `<div class="ec-stage">
         <div class="ec-sky" aria-hidden="true"></div><div class="ec-rays" aria-hidden="true"></div>
@@ -75,10 +75,10 @@ function showEagleCoronation(name, rounds, streak = 3) {
         <div class="ec-shock ec-shock-a" aria-hidden="true"></div><div class="ec-shock ec-shock-b" aria-hidden="true"></div>
         <div class="ec-particles" aria-hidden="true">${particles}</div>
         <div class="ec-brand">에잇버디<span>HALL OF FAME</span></div>
-        <div class="ec-heading">독수리 대관식</div>
+        <div class="ec-heading">불사조 대관식</div>
         <div class="ec-crown">${coronationCrown(id)}</div>
         <div class="ec-hero">${coronationEagleRig(picture,id)}</div>
-        <div class="ec-record" style="--ec-num-size:${streak>99?18:25}cqw"><b>${streak}</b><span>연속<strong>독수리</strong></span></div>
+        <div class="ec-record" style="--ec-num-size:${streak>99?18:25}cqw"><b>${streak}</b><span>연속<strong>불사조</strong></span></div>
         <div class="ec-title">${theme.title}</div>
         <div class="ec-winner"><span class="ec-name${safeName.length>5?' long':''}">${coronationEscape(safeName)}</span><small>${theme.motto}</small></div>
         <div class="ec-history"><div class="ec-history-label">${streak>8?'달성 기록 · 최근 8경기':'달성 기록'}</div><div class="ec-rounds">${history.map(r=>`<span><b>${coronationEscape(r.no)}차</b>${r.score!=='' && r.score!=null?`<small>${coronationEscape(r.score)}타</small>`:''}</span>`).join('')}</div></div>
