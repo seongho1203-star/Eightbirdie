@@ -164,8 +164,9 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%;overflow-x:clip}body{ma
 .lineup-member.is-me{background:#f4faf7;border-radius:8px}
 .lineup-member button{padding:0;border:0;background:none;min-height:0;color:var(--text-main)}
 .lineup-name{font-size:clamp(.74rem,3.1vw,.86rem);font-weight:800;white-space:nowrap;line-height:1.4}
-.lineup-grade{display:flex;flex-direction:column;align-items:center;gap:3px}
+.lineup-grade{display:grid;grid-template-rows:64px auto;justify-items:center;align-items:center;gap:3px;width:100%;min-width:0}
 .lineup-grade .eb-rank-art,.lineup-grade .eb-rank-fallback{width:48px;height:48px;max-width:48px;min-width:0;object-fit:contain;font-size:30px;line-height:1;overflow:hidden}
+.lineup-grade .eb-rank-art.rank-1{width:64px;height:64px;max-width:100%;max-height:64px}
 .lineup-grade>span:last-child{font-size:.63rem;font-weight:700;color:var(--text-sub);line-height:1.4}
 .lineup-score{display:flex;align-items:baseline;justify-content:center;gap:2px;margin-top:1px;font-variant-numeric:tabular-nums;line-height:1.3}
 .lineup-score b{font-size:1rem;font-weight:900}
