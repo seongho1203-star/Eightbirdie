@@ -4,7 +4,7 @@ export function bootEntrance(win=window,doc=document){
  if(win.__eightbirdieEntrance)return win.__eightbirdieEntrance;
  const key='eightbirdie_entrance',memberKey='eightbirdie_my_member';
  const grades=['피닉스','독수리','매','학','참새','병아리','잡초','거름'];
- const files=['phoenix','eagle-trophy','falcon','crane','sparrow-folded'];
+ const files=['phoenix','eagle-trophy','falcon','crane','sparrow-folded','chick','weed','compost'];
  const symbols=['🔥','🦅','🦅','🦢','🐦','🐥','🌱','🍂'];
  const themes=[
   ['🔥 피닉스의 귀환!','#b3624c','#532c3e'],
