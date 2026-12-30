@@ -1,10 +1,12 @@
 import {one,stmt,hash} from './db.mjs';
 import {IDS,fail} from './rules.mjs';
+import {lockState} from './admin-lock.mjs';
 const SESSION_SECONDS=365*24*60*60;
 const random=()=>crypto.randomUUID()+crypto.randomUUID();
 const sessionToken=req=>req.headers.get('cookie')?.match(/(?:^|;\s*)ebv2_session=([^;]+)/)?.[1];
-export async function actor(req,db){const token=sessionToken(req);if(!token)fail('이름을 선택해 주세요.',401);const member=await one(db,'SELECT m.id,m.name,m.role FROM sessions s JOIN members m ON m.id=s.member_id WHERE s.token_hash=? AND s.expires_at>?',await hash(token),Date.now());if(!member)fail('다시 이름을 선택해 주세요.',401);return member}
-export const admin=a=>{if(a.id!=='g3'||a.role!=='admin')fail('신성호님 메뉴입니다.',403)};
+export async function actor(req,db){const token=sessionToken(req);if(!token)fail('이름을 선택해 주세요.',401);const member=await one(db,'SELECT m.id,m.name,m.role FROM sessions s JOIN members m ON m.id=s.member_id WHERE s.token_hash=? AND s.expires_at>?',await hash(token),Date.now());if(!member)fail('다시 이름을 선택해 주세요.',401);return {...member,...await lockState(db,member,await hash(token))}}
+export const tokenHash=req=>hash(sessionToken(req)||'');
+export const admin=a=>{if(a.id!=='g3'||a.role!=='admin')fail('신성호님 메뉴입니다.',403);if(a.locked)fail('관리자 비밀번호를 입력해 주세요.',423)};
 // The club explicitly chose name-only entry. This is a session identity, not proof of identity.
 // Roles still come from the fixed server member table; payloads cannot supply a role.
 export async function login(req,db,data){
