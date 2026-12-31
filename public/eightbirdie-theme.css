@@ -174,3 +174,9 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%;overflow-x:clip}body{ma
 .lineup-score em{font-size:.62rem;font-style:normal;font-weight:700;margin-left:2px}
 .lineup-score.pending{height:21px;align-items:center;font-size:.6rem;color:var(--text-sub)}
 @media(max-width:350px){.lineup-card{padding:12px 9px}.lineup-member{padding-left:2px;padding-right:2px}.lineup-score b{font-size:.93rem}}
+/* 스탬프 상세·지난 방문 추가: 스코어카드와 같은 움직임으로 아래에서 올라온다. */
+.passport-overlay{padding:0;backdrop-filter:none;animation:scorecard-dim .22s ease both}
+.passport-overlay .bdg-sheet{width:100%;max-width:500px;border-radius:22px 22px 0 0;touch-action:pan-y;animation:scorecard-rise .26s cubic-bezier(.2,.8,.2,1) both}
+.passport-overlay .passport-sheet{max-height:88dvh;padding:0;gap:0;overflow:hidden}
+@media(prefers-reduced-motion:reduce){.passport-overlay,.passport-overlay .bdg-sheet{animation:none}}
+.passport-overlay .passport-popup-footer .bdg-close{background:var(--primary-gold);color:#fff}

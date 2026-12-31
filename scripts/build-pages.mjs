@@ -10,7 +10,7 @@ const base=process.env.PAGES_BASE??'/Eightbirdie',api=process.env.EIGHTBIRDIE_AP
 const release=buildBrowserRelease(root);
 rmSync(out,{recursive:true,force:true});cpSync(path.join(root,'public'),out,{recursive:true});
 for(const old of readdirSync(path.join(out,'releases')))if(old!==release.revision)rmSync(path.join(out,'releases',old),{recursive:true});
-const prefix=text=>text.replace(/(["'`(])\/(achievements|icons|fonts|ranks|releases|ocr|manifest\.json|sw\.js|achievement-assets\.js|favicon)(?=[\/."'`?)]|$)/g,(_,q,name)=>q+base+'/'+name);
+const prefix=text=>text.replace(/(["'`(])\/(achievements|club-marks|icons|fonts|ranks|releases|ocr|manifest\.json|sw\.js|achievement-assets\.js|favicon)(?=[\/."'`?)]|$)/g,(_,q,name)=>q+base+'/'+name);
 function visit(dir){for(const name of readdirSync(dir)){const file=path.join(dir,name);if(statSync(file).isDirectory()){if(!file.startsWith(path.join(out,'ocr')))visit(file);}else if(/\.(js|css|json)$/.test(name)){const before=readFileSync(file,'utf8'),after=prefix(before);if(after!==before)writeFileSync(file,after);}}}
 visit(out);
 // 서비스워커: 첫 화면 주소와 알림 이동을 이 앱 주소 안으로 한정한다(같은 github.io에 다른 앱도 있다).

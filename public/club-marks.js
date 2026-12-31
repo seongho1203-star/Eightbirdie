@@ -1,0 +1,27 @@
+// 골프장 마크. 열쇠는 round-schedule.js의 clubKey()로 다듬은 이름이다. 출처는 club-marks/README.md
+export const CLUB_MARKS=Object.freeze({
+ "함평엘리체":{"file":"hampyeong-eliche.png","ink":"#a07e24","background":"#282524"},
+ "어등산":{"file":"eodeungsan.svg","ink":"#346c57","background":"#214c3e"},
+ "해피니스":{"file":"happiness.png","ink":"#174d82","background":"#073c78"},
+ "광주":{"file":"gwangju.png","ink":"#b56920","background":"#283c2f","symbol":true},
+ "무등산":{"file":"mudeungsan.png","ink":"#a88a80","background":"#ffffff"},
+ "jnj":{"file":"jnj.jpeg","ink":"#087fab","background":"#ffffff"},
+ "디오션":{"file":"ocean.jpeg","ink":"#2b6cb0","background":"#ffffff"},
+ "사우스케이프오너스클럽":{"file":"southcape.jpeg","ink":"#4a413e","background":"#ffffff"},
+ "여수경도골프앤리조트":{"file":"auto-e9659e23255e9313.png","ink":"#385c4c","background":"#1A1A1A"},
+ "여수경도":{"file":"auto-e9659e23255e9313.png","ink":"#385c4c","background":"#1A1A1A"},
+ "기타큐슈":{"file":"auto-10b74db1bf5b7b02.png","ink":"#1a6b3c","background":"#ffffff"},
+ "우베72":{"file":"auto-94188930d818febe.png","ink":"#1b4d9b","background":"#ffffff"},
+ "아사히":{"file":"auto-23017398fe5b5c91.png","ink":"#1a7a3c","background":"#ffffff"},
+ "남국":{"file":"auto-7cd7ee49f277188a.png","ink":"#1a1a4a","background":"#ffffff"},
+ "南国カンツリークラブ":{"file":"auto-7cd7ee49f277188a.png","ink":"#1a1a4a","background":"#ffffff"},
+ "チェリーゴルフ鹿児島シーサイドコース":{"file":"auto-31c72bf3e8c07236.png","ink":"#F27BB0","background":"#FFFFFF"},
+ "鹿児島国際ゴルフ倶楽部":{"file":"auto-d1fddbc00d040f6f.png","ink":"#385c4c","background":"#1A1A1A"},
+ "아난티남해":{"file":"auto-6efc3fa0c4ec3390.png","ink":"#385c4c","background":"#5BC4B8"},
+ "北九州カントリー倶楽部":{"file":"auto-10b74db1bf5b7b02.png","ink":"#1B5E20","background":"#FFFFFF"},
+ "宇部７２カントリークラブ":{"file":"auto-94188930d818febe.png","ink":"#1B4D2B","background":"#FFFFFF"},
+ "朝陽カントリークラブ":{"file":"auto-2d1b56e04a46b671.png","ink":"#385c4c","background":"#1B3A2B"},
+ "니조":{"file":"auto-2851a8adc531568f.png","ink":"#009044","background":"#FFFFFF"},
+ "가라쓰":{"file":"auto-c685c0930105ab78.png","ink":"#111111","background":"#ffffff"},
+ "사가로열":{"file":"auto-dc09485e8261e246.png","ink":"#0B3C8C","background":"#FFFFFF"}
+});

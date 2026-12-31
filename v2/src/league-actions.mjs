@@ -2,9 +2,10 @@ import {one,stmt,asserted,audit,hash} from './db.mjs';
 import {admin} from './auth.mjs';
 import {IDS,fail,int} from './rules.mjs';
 import {scheduledRounds,validatePlannedRound} from '../../public/schedules.js';
+import {validatePastVisit,stampKey} from '../../public/passports.js';
 import {toClubState} from '../../public/club-state.js';
 
-export const LEAGUE_ACTIONS=['donation.set','score.total','score.manual','schedule.edit','schedule.cancel','round.schedule','round.cancel','round.restore','fund.memo','fund.restore','season.final','mission.reset','mission.restore','notify.settings'];
+export const LEAGUE_ACTIONS=['donation.set','score.total','score.manual','schedule.edit','schedule.cancel','round.schedule','round.cancel','round.restore','fund.memo','fund.restore','season.final','mission.reset','mission.restore','notify.settings','passport.add','passport.delete'];
 export async function leagueAction(db,a,kind,d,current){
  const q=[],response={ok:true},now=new Date().toISOString(),club=toClubState(current),r=current.rounds.find(r=>r.id===d.roundId)||current.cancelledRounds?.find(r=>r.id===d.roundId);
  async function save(key,record){
@@ -64,6 +65,14 @@ export async function leagueAction(db,a,kind,d,current){
   admin(a);active();if(r.scores.length)fail('스코어 등록 전 미션만 초기화할 수 있습니다.',409);const key='feature:mission-reset:'+r.id,old=current.features[key];
   if(kind==='mission.restore'&&Object.values(current.features).some(f=>f.kind==='mission'&&f.roundId===r.id&&(f.value?.resetRevision===old?.revision||f.value?.at>old?.updatedAt)))fail('초기화 후 새로 받은 미션이 있습니다. 복원할 수 없습니다.',409);
   await save(key,{kind:'mission-reset',roundId:r.id,active:kind==='mission.reset',previous:old?.previous||Object.fromEntries(r.participants.map(p=>[p.member_id,club.missionDraws[r.id]?.[p.member_id]||null]))});
+ }else if(kind==='passport.add'){
+  // 앱을 쓰기 전에 다녀온 골프장. 회원 누구나 등록·삭제한다. 열쇠를 골프장·날짜로 정해 동시에 눌러도 한 줄만 남는다.
+  let visit;try{visit=validatePastVisit(d,current)}catch(error){fail(error.message)}
+  const id=(await hash(stampKey(visit.name)+'|'+visit.date)).slice(0,20),key='feature:passport-past:'+id;d={revision:current.features[key]?.revision||0};
+  await save(key,{kind:'passport-past',id,...visit,by:a.id,deleted:false});
+ }else if(kind==='passport.delete'){
+  const key='feature:passport-past:'+d.id,previous=current.features[key];if(previous?.kind!=='passport-past'||previous.deleted)fail('이미 삭제했거나 없는 방문 기록입니다.',409);
+  await save(key,{...previous,deleted:true,deletedBy:a.id});
  }else if(kind==='notify.settings'){
   if(!Array.isArray(d.days)||!d.days.length||d.days.some(n=>!int(n,0,30))||!int(d.hour,0,23)||!int(d.minute,0,59))fail('알림 날짜와 시간을 확인해 주세요.');
   await save('feature:notify:'+a.id,{kind:'notify',member:a.id,days:[...new Set(d.days)].sort((a,b)=>b-a),hour:d.hour,minute:d.minute,oneHour:d.oneHour===true});
