@@ -1,6 +1,6 @@
 import {memberGrade,memberGradeArt} from '../member-grade.js';
 import {MEMBERS,IDS,names,rounds,total} from './league.js';
-import {roundMoney,moneySummary,moneyCheck,personalBestUpdates,missionWallet,missionResults,specialPoints,MISSION_DEFS,SPECIAL_MISSION_DEFS,badgeCollection} from './club-features.js';
+import {roundMoney,moneySummary,moneyCheck,personalBestUpdates,missionWallet,missionResults,specialPoints,MISSION_DEFS,SPECIAL_MISSION_DEFS,badgeCollection,pairResults,PAIR_POINTS} from './club-features.js';
 import {achievementArt} from './achievement-art.js';
 
 const fmt=n=>new Intl.NumberFormat('ko-KR').format(n);
@@ -38,6 +38,8 @@ export function renderJtfagMissions(c){
  }
  const latest=[...rr].reverse().find(r=>r.attendees.some(id=>missionResults(s,r,id).some(x=>x.ready)));
  if(latest)html+=`<section class="msn-card"><div class="msn-head"><span>${latest.seq}차 미션 결과</span><span class="msn-sub">${latest.attendees.filter(id=>resultRound(s,latest,id).ok>0).length}명 성공</span></div>${latest.attendees.filter(id=>missionResults(s,latest,id).length).map(id=>{const m=resultRound(s,latest,id);return `<details class="jt-mission-result"><summary><b>${names(id)}</b><span>${m.ok}/${m.xs.length}개 성공 · +${m.points}점 ${icon('chevron-down',14)}</span></summary>${m.xs.map(x=>`<div class="msn-res ${x.ok?'ok':x.ok===false?'fail':'none'}"><div class="b"><div class="n">${e(x.title)}</div><div class="g">${e(x.got)}</div></div>${missionState(x)}</div>`).join('')}</details>`}).join('')}</section>`;
+ const pairs=[...s.rounds].reverse().map(r=>({r,p:pairResults(s,r)})).filter(x=>x.p);
+ if(pairs.length)html+=`<section class="msn-card"><div class="msn-head"><span>페어 매치</span><span class="msn-sub">우승 시 1인 +${PAIR_POINTS}점</span></div>${pairs.map(({r,p})=>`<div class="msn-row pair-log"><span class="n">${r.seq}차</span><span class="m">${p.ready?p.teams.filter(t=>t.win).map(t=>`<span class="ml">${t.members.map(m=>names(m.id)).join(' · ')}</span>`).join(''):'스코어 등록 대기'}</span>${p.ready?`<span class="msn-state ok">${p.winners.length>2?'공동 ':''}우승 +${PAIR_POINTS}</span>`:''}</div>`).join('')}</section>`;
  const special=rr.flatMap(r=>specialPoints(r,selected));
  html+=`<section class="msn-card"><div class="msn-head"><span>특별미션</span><span class="msn-sub">홀 기록 자동 판정</span></div>${SPECIAL_MISSION_DEFS.map(d=>{const n=special.filter(x=>x.id===d.id).reduce((n,x)=>n+x.count,0);return `<div class="msn-special"><div><b>${d.text}</b><small>${d.how}${n?' · 시즌 '+n+'회 달성':''}</small></div><span class="msn-pts">+${d.pts}점</span></div>`}).join('')}<div class="msn-special-total">${names(selected)} · 특별미션 ${special.reduce((n,x)=>n+x.points,0)}점</div><div class="msn-foot">수령 없이 모든 멤버에게 적용합니다. 같은 홀의 홀인원·알바트로스·이글은 중복 지급하지 않습니다.</div></section>`;
  const history=s.rounds.filter(r=>s.missionDraws?.[r.id]?.[selected]).slice().reverse(),log=history.flatMap(r=>missionResults(s,r,selected)),shown=missionHistoryAll?history:history.slice(0,5);

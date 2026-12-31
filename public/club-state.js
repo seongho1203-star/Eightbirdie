@@ -2,10 +2,11 @@
 // Archived records remain intact; new club features use separate keys.
 export function toClubState(state){
  const archived=state.legacy||{},features=state.features||{},schedule=state.schedule||{};
- const missionDraws=structuredClone(archived.missionDraws||{}),mulliganUses=structuredClone(archived.mulliganUses||{}),merit=structuredClone(state.clubInfo?.merit||{}),awards=structuredClone(archived.awards||[]);
+ const missionDraws=structuredClone(archived.missionDraws||{}),mulliganUses=structuredClone(archived.mulliganUses||{}),merit=structuredClone(state.clubInfo?.merit||{}),awards=structuredClone(archived.awards||[]),pairEvents={};
  for(const record of Object.values(features)){
   if(record.kind==='mission'){missionDraws[record.roundId]??={};missionDraws[record.roundId][record.member]=record.value}
   if(record.kind==='mulligan'){mulliganUses[record.roundId]??=[];if(!mulliganUses[record.roundId].includes(record.member))mulliganUses[record.roundId].push(record.member)}
+  if(record.kind==='pair-event')pairEvents[record.roundId]={active:record.active,pairs:record.pairs};
   if(record.kind==='merit')merit[record.season]=record.value;
   if(record.kind==='awards'){const at=awards.findIndex(a=>a.season===record.season);if(at>=0)awards.splice(at,1);if(record.value)awards.push(record.value)}
  }
@@ -18,5 +19,5 @@ export function toClubState(state){
  if(/^\d{4}$/.test(season)){season=String(Math.max(Number(season),Number(new Intl.DateTimeFormat('en',{timeZone:'Asia/Seoul',year:'numeric'}).format(new Date()))));for(const f of Object.values(features).filter(f=>f.kind==='season-final')){const r=state.rounds.find(r=>r.id===f.roundId);if(r?.status==='finalized'&&Number(f.season)>=Number(season))season=String(Number(f.season)+1);}}
  const roundMoney=Object.fromEntries(state.rounds.map(r=>[r.id,Object.fromEntries(r.participants.map(p=>[p.member_id,{...(archived.roundMoney?.[r.id]?.[p.member_id]||{}),start:p.start_amount,end:p.end_amount}]))]));
  for(const f of Object.values(features))if(f.kind==='donation'&&roundMoney[f.roundId]?.[f.member])roundMoney[f.roundId][f.member].donate=f.value;
- return {season,seasons:[...new Set([season,...(state.clubInfo?.seasons||[]),...rounds.map(r=>r.season)])].sort(),rounds,roundMoney,missionDraws,mulliganUses,merit,awards,missions:archived.missions||[],diffReasons:archived.diffReasons||{},rules:{dues:0,stroke:0,hole:0},ledger:[],photos:[]};
+ return {season,seasons:[...new Set([season,...(state.clubInfo?.seasons||[]),...rounds.map(r=>r.season)])].sort(),rounds,roundMoney,missionDraws,mulliganUses,pairEvents,merit,awards,missions:archived.missions||[],diffReasons:archived.diffReasons||{},rules:{dues:0,stroke:0,hole:0},ledger:[],photos:[]};
 }

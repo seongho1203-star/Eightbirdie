@@ -4,8 +4,9 @@ import {IDS,fail,int} from './rules.mjs';
 import {scheduledRounds,validatePlannedRound} from '../../public/schedules.js';
 import {validatePastVisit,stampKey} from '../../public/passports.js';
 import {toClubState} from '../../public/club-state.js';
+import {pairUp,PAIR_FROM} from '../../public/legacy/club-features.js';
 
-export const LEAGUE_ACTIONS=['donation.set','score.total','score.manual','schedule.edit','schedule.cancel','round.schedule','round.cancel','round.restore','fund.memo','fund.restore','season.final','mission.reset','mission.restore','notify.settings','passport.add','passport.delete'];
+export const LEAGUE_ACTIONS=['donation.set','score.total','score.manual','schedule.edit','schedule.cancel','round.schedule','round.cancel','round.restore','fund.memo','fund.restore','season.final','mission.reset','mission.restore','pair.set','notify.settings','passport.add','passport.delete'];
 export async function leagueAction(db,a,kind,d,current){
  const q=[],response={ok:true},now=new Date().toISOString(),club=toClubState(current),r=current.rounds.find(r=>r.id===d.roundId)||current.cancelledRounds?.find(r=>r.id===d.roundId);
  async function save(key,record){
@@ -65,6 +66,13 @@ export async function leagueAction(db,a,kind,d,current){
   admin(a);active();if(r.scores.length)fail('스코어 등록 전 미션만 초기화할 수 있습니다.',409);const key='feature:mission-reset:'+r.id,old=current.features[key];
   if(kind==='mission.restore'&&Object.values(current.features).some(f=>f.kind==='mission'&&f.roundId===r.id&&(f.value?.resetRevision===old?.revision||f.value?.at>old?.updatedAt)))fail('초기화 후 새로 받은 미션이 있습니다. 복원할 수 없습니다.',409);
   await save(key,{kind:'mission-reset',roundId:r.id,active:kind==='mission.reset',previous:old?.previous||Object.fromEntries(r.participants.map(p=>[p.member_id,club.missionDraws[r.id]?.[p.member_id]||null]))});
+ }else if(kind==='pair.set'){
+  // 켜는 순간의 직전 차수 순위로 짝을 고정한다. 점수를 보고 켜거나 끄지 못하게 스코어 등록 전에만 바꾼다.
+  admin(a);active();if(typeof d.active!=='boolean')fail('설정을 확인해 주세요.');if(r.seq<PAIR_FROM)fail('페어 매치는 목표 타수가 있는 '+PAIR_FROM+'차부터 할 수 있습니다.',409);
+  if(r.scores.length||club.rounds.find(x=>x.id===r.id).attendees.some(id=>club.rounds.find(x=>x.id===r.id).scores[id].total!==null))fail('스코어 등록 전에만 바꿀 수 있습니다.',409);
+  const key='feature:pair-event:'+r.id,previous=current.rounds.find(x=>x.seq===r.seq-1);if(previous?.status!=='finalized')fail('직전 차수 결과를 먼저 확정해 주세요.',409);
+  let pairs;try{pairs=pairUp(previous.entries)}catch(error){fail(error.message,409)}
+  await save(key,{kind:'pair-event',roundId:r.id,active:d.active,pairs});
  }else if(kind==='passport.add'){
   // 앱을 쓰기 전에 다녀온 골프장. 회원 누구나 등록·삭제한다. 열쇠를 골프장·날짜로 정해 동시에 눌러도 한 줄만 남는다.
   let visit;try{visit=validatePastVisit(d,current)}catch(error){fail(error.message)}

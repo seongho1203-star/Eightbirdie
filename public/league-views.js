@@ -1,6 +1,8 @@
 import {MEMBERS,IDS,names,GRADES,e,amount,signed,feature,seasonOf,inSeason,strokes,holesOf,orderedEntries,holeCounts,donation,financial,playerStats,nextTarget,groupBalance,homeLineup,headToHead,parStrength,bestUpdates} from './league-model.js';
 import {scheduledRounds} from './schedules.js';
 import {badgeTitleHolders} from './legacy/badge-engine.js';
+import {toClubState} from './club-state.js';
+import {pairResults,PAIR_POINTS} from './legacy/club-features.js';
 import {achievementArt} from './legacy/achievement-art.js';
 const tone=n=>n>0?'pos':n<0?'neg':'zero';
 const btn=(text,act,data='',cls='')=>`<button type="button" class="${cls||'action-btn'}" data-act="${act}" ${data}>${text}</button>`;
@@ -13,7 +15,14 @@ export function renderLeagueHome(c){
  const {state:s,weather}=c,next=s.rounds.find(r=>r.status!=='finalized'),plan=scheduledRounds(s)[0],event=next||plan,when=next?.played_on||plan?.date,meta=next?s.schedule[next.id]||{}:plan||{},today=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Seoul'}).format(new Date()),days=when?Math.round((Date.parse(when+'T12:00:00Z')-Date.parse(today+'T12:00:00Z'))/864e5):null;
  return `<div class="notice-card"><div class="notice-box notice-next" data-act="schedule-list" role="button" tabindex="0"><label>다음 라운드 <span class="sched-no">${next?next.seq+'차':event?'예정':''}</span></label><div id="nextRoundDisplay" class="notice-display-text">${event?`<span class="dday-badge ${days===0?'dday-today':days<=3?'dday-soon':'dday-far'}">${days===0?'D-DAY':days>0?'D-'+days:'진행 중'}</span><span class="nowrap">${new Date(when+'T12:00:00+09:00').toLocaleDateString('ko-KR',{month:'long',day:'numeric',weekday:'short',timeZone:'Asia/Seoul'})} ${Number((meta.time||'08:00').slice(0,2))>=12?'오후':'오전'} ${Number((meta.time||'08:00').slice(0,2))%12||12}:${(meta.time||'08:00').slice(3)}</span><span class="sched-course">${e(event.course)}</span>`:'일정 추가'}</div><div id="weatherWidget"><span class="weather-icon" aria-hidden="true">${weather?.icon||'☁️'}</span><span id="weatherText">${e(weather?.text||(event?'골프장 날씨 확인 중':'다음 라운드를 기다립니다.'))}</span></div></div><div class="notice-box notice-fund" data-act="fund-ledger" role="button" tabindex="0"><label>공금 잔액 <span class="fund-more">장부</span></label><div id="clubFundInput" class="notice-input notice-display-text">${amount(s.balance)}</div></div>${event?`<button type="button" class="eb-home-mission" data-act="nav" data-tab="missions">${next?next.seq+'차 라운드 · ':''}미션 받기 ${c.icon('chevron-right',16)}</button>`:''}</div>
  ${renderHomeLineup(c)}
+ ${renderPairMatch(c)}
  ${renderGoalCard(c)}`;
+}
+// 가장 최근 차수에 페어 매치가 켜져 있을 때만 홈에 보인다.
+export function renderPairMatch(c){
+ const club=toClubState(c.state),r=club.rounds.slice().sort((a,b)=>a.seq-b.seq).at(-1),p=r&&pairResults(club,r);if(!p)return '';
+ const teams=p.ready?p.teams.slice().sort((a,b)=>a.sum-b.sum):p.teams;
+ return `<section class="lineup-card pair-card" aria-label="페어 매치"><div class="lineup-head"><h2>페어 매치</h2><span class="lineup-round">${r.seq}차</span></div><p class="lineup-note">두 사람의 목표 대비 타수를 더해 가장 낮은 팀이 우승합니다. 우승 시 1인 +${PAIR_POINTS}점</p>${teams.map(t=>`<div class="pair-row${t.win?' win':''}${t.members.some(m=>m.id===c.me)?' is-me':''}"><div class="pair-names">${t.members.map(m=>`<span><small>${m.rank}위</small><b>${names(m.id)}</b>${m.net===null?'':`<em>${signed(m.net)}</em>`}</span>`).join('<i aria-hidden="true">+</i>')}</div><div class="pair-sum">${t.win?`<small>${p.winners.length>2?'공동 우승':'우승'}</small>`:''}${t.sum===null?'<span>대기</span>':`<b>${signed(t.sum)}</b>`}</div></div>`).join('')}</section>`;
 }
 export function renderHomeLineup(c){
  const lineup=homeLineup(c.state);if(!lineup)return '<section class="lineup-card"><h2>조편성</h2><p class="lineup-note">라운드를 등록하면 조편성이 표시됩니다.</p></section>';

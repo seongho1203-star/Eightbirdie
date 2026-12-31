@@ -208,3 +208,13 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%;overflow-x:clip}body{ma
 
 /* 확인창 단추는 오른쪽 */
 .modal-body .actions{justify-content:flex-end}
+
+/* 페어 매치 */
+.pair-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px;border-top:1px solid var(--line)}
+.pair-row.is-me{background:#f4faf7}.pair-row.win{background:var(--gold-light);border-radius:8px;border-top-color:transparent}
+.pair-names{display:flex;align-items:center;flex-wrap:wrap;gap:3px 7px;min-width:0}.pair-names>span{display:inline-flex;align-items:baseline;gap:3px;white-space:nowrap}
+.pair-names b{font-size:.8rem;font-weight:800;color:var(--text-main)}.pair-names small,.pair-names i{font-size:.62rem;font-style:normal;color:var(--text-sub)}.pair-names em{font-size:.66rem;font-style:normal;font-weight:700;color:var(--text-sub)}
+.pair-sum{display:flex;align-items:baseline;gap:6px;flex:none;font-variant-numeric:tabular-nums}.pair-sum b{font-size:1rem;font-weight:900;color:var(--text-main)}.pair-sum small{font-size:.66rem;font-weight:800;color:var(--primary-gold)}.pair-sum span{font-size:.64rem;color:var(--text-sub)}
+.modal-body>p:has(+.actions){white-space:pre-line;line-height:1.6}
+.pair-row.win+.pair-row.win{margin-top:4px}
+.jt-screen .msn-card .msn-row.pair-log{display:flex;align-items:center;justify-content:space-between;gap:10px}.pair-log .m{flex:1}.pair-log .msn-state{flex:none}

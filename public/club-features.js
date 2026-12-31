@@ -24,7 +24,17 @@ export function missionResults(s,r,id){
  return {...slot,title:missionText(def.title?.(slot)??def.text,slot.who),how:def.how,kind:missionKind(def),ready,ok:result?.ok??null,got:missionText(result?.got||(def.final&&h?'결과 확정을 기다립니다.':def.team?'8명의 18홀 기록을 기다립니다.':'18홀 기록을 기다립니다.'),slot.who)};});
 }
 export function specialPoints(r,id){let h=holeData(r,id);if(!h||!r.attendees.includes(id))return [];return SPECIAL_MISSION_DEFS.map(m=>({...m,count:m.count(h)})).filter(m=>m.count>0).map(m=>({id:m.id,text:m.text,points:m.count*m.pts,count:m.count}))}
-export function missionWallet(s,id,season=null){let gained=0,spent=0,successes=0;for(let r of s.rounds){if(season&&r.season!==season)continue;let rec=s.missionDraws?.[r.id]?.[id];for(let m of missionResults(s,r,id))if(m.ok){gained+=m.lv;successes++}gained+=specialPoints(r,id).reduce((a,m)=>a+m.points,0);if(rec?.redrawn)spent+=2;spent+=5*(s.mulliganUses?.[r.id]?.includes(id)?1:0)}return {gained,spent,points:Math.max(0,gained-spent),tickets:Math.floor(Math.max(0,gained-spent)/5),successes}}
+// 페어 매치: 직전 차수 순위로 1+8위, 2+7위, 3+6위, 4+5위가 한 팀. 목표 대비 타수의 합이 가장 낮은 팀이 우승(동점이면 공동 우승).
+export const PAIR_POINTS=3,PAIR_FROM=4;
+export function pairUp(standings){const ids=[...standings].sort((a,b)=>a.rank-b.rank).map(x=>x.id??x.member_id);if(ids.length!==8||new Set(ids).size!==8)throw Error('직전 차수 8명의 순위가 필요합니다.');return [0,1,2,3].map(i=>[ids[i],ids[7-i]])}
+export function pairResults(s,r){
+ const ev=s.pairEvents?.[r.id];if(!ev?.active)return null;
+ const teams=ev.pairs.map((ids,i)=>{const members=ids.map((id,n)=>{const score=r.scores[id]?total(r.scores[id]):null,target=r.targets?.[id];return {id,rank:n?8-i:i+1,score,target,net:score===null||!target?null:score-target}});return {members,sum:members.some(m=>m.net===null)?null:members[0].net+members[1].net}});
+ const ready=teams.every(t=>t.sum!==null),best=ready?Math.min(...teams.map(t=>t.sum)):null;
+ for(const t of teams)t.win=ready&&t.sum===best;
+ return {teams,ready,best,winners:teams.filter(t=>t.win).flatMap(t=>t.members.map(m=>m.id))};
+}
+export function missionWallet(s,id,season=null){let gained=0,spent=0,successes=0;for(let r of s.rounds){if(season&&r.season!==season)continue;let rec=s.missionDraws?.[r.id]?.[id];for(let m of missionResults(s,r,id))if(m.ok){gained+=m.lv;successes++}gained+=specialPoints(r,id).reduce((a,m)=>a+m.points,0);if(pairResults(s,r)?.winners.includes(id))gained+=PAIR_POINTS;if(rec?.redrawn)spent+=2;spent+=5*(s.mulliganUses?.[r.id]?.includes(id)?1:0)}return {gained,spent,points:Math.max(0,gained-spent),tickets:Math.floor(Math.max(0,gained-spent)/5),successes}}
 const randomPick=list=>{if(!list.length)throw Error('미션 후보가 없습니다.');let n=crypto.getRandomValues(new Uint32Array(1))[0]/4294967296,total=list.reduce((a,x)=>a+(x.w||1),0),sum=0;return list.find(x=>(sum+=x.w||1)>n*total)||list.at(-1)};
 // 실력 기준: 확정된 최근 5경기까지의 평균(기록이 하나만 있어도 사용). 시즌이 바뀌어도 이어진다.
 function baselines(s,r){
