@@ -2,7 +2,7 @@ import {inplaceBootstrap,inplaceExport,inplaceVerify} from './inplace.mjs';
 import {bootstrap} from './bootstrap.mjs';
 import {assertIsolated,resolveRuntime,isInPlace} from './safety.mjs';
 import {actor,login,cookie,tokenHash} from './auth.mjs';
-import {unlockAdmin,setAdminPassword} from './admin-lock.mjs';
+import {lockAdmin,unlockAdmin,setAdminPassword} from './admin-lock.mjs';
 import {state,action} from './service.mjs';
 import {all,stmt,hash} from './db.mjs';
 import {roundWeather} from './league-weather.mjs';
@@ -23,6 +23,7 @@ export default {async fetch(req,env){
   if(path==='/api/login'&&req.method==='POST'){const data=await readBody(req),r=await login(req,env.V2_DB,data);return reply({member:r.member},200,{'Set-Cookie':cookie(req,r.token)})}
   const a=await actor(req,env.V2_DB);
   if(path==='/api/admin/unlock'&&req.method==='POST')return reply(await unlockAdmin(env.V2_DB,a,await tokenHash(req),await readBody(req)));
+  if(path==='/api/admin/lock'&&req.method==='POST')return reply(await lockAdmin(env.V2_DB,a,await tokenHash(req)));
   if(path==='/api/admin/password'&&req.method==='POST')return reply(await setAdminPassword(env.V2_DB,a,await tokenHash(req),await readBody(req)));
   if(path==='/api/weather'&&req.method==='GET')return reply(await roundWeather(await state(env.V2_DB,a),url.searchParams.get('roundId')));
   if(path==='/api/push/key'&&req.method==='GET')return reply(await pushKey(env.V2_DB));

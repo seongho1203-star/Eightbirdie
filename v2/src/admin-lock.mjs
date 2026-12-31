@@ -30,6 +30,7 @@ export async function unlockAdmin(db,a,tokenHash,data){
  await db.batch([stmt(db,"DELETE FROM auth_limits WHERE id='admin-password' OR (id LIKE 'unlock:%' AND until_at<=?)",now),openSession(db,tokenHash)]);
  return {ok:true};
 }
+export async function lockAdmin(db,a,tokenHash){if(!isOwner(a))fail('신성호님 메뉴입니다.',403);await stmt(db,'DELETE FROM auth_limits WHERE id=?',unlockKey(tokenHash)).run();return {ok:true};}
 export async function setAdminPassword(db,a,tokenHash,data){
  if(!isOwner(a))fail('신성호님 메뉴입니다.',403);if(a.locked)fail('관리자 비밀번호를 입력해 주세요.',423);
  if(!valid(data.password))fail('비밀번호는 4자 이상 50자 이하로 정해 주세요.');

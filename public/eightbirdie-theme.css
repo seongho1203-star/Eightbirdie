@@ -180,3 +180,28 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%;overflow-x:clip}body{ma
 .passport-overlay .passport-sheet{max-height:88dvh;padding:0;gap:0;overflow:hidden}
 @media(prefers-reduced-motion:reduce){.passport-overlay,.passport-overlay .bdg-sheet{animation:none}}
 .passport-overlay .passport-popup-footer .bdg-close{background:var(--primary-gold);color:#fff}
+/* 공금 장부 · 입력 창 */
+.fund-overlay .modal-content{display:flex;flex-direction:column;overflow:hidden}
+.fund-overlay .fund-ledger{padding:0}
+.fl-keys button.op{background:var(--gold-light);border-color:var(--accent-line)}
+.fund-dialog{position:fixed;inset:0;z-index:2000;display:flex;align-items:center;justify-content:center;padding:20px;overflow-y:auto;background:rgba(0,0,0,.6);opacity:0;transition:opacity .18s;font-family:inherit}
+.fund-dialog.show{opacity:1}
+.fund-box{box-sizing:border-box;width:100%;max-width:310px;margin:auto;padding:18px;border:1px solid var(--line);border-radius:12px;background:#fff;box-shadow:0 15px 40px rgba(0,0,0,.2);text-align:center;transform:scale(.94);transition:transform .18s}
+.fund-box.small{max-width:290px}.fund-dialog.show .fund-box{transform:none}
+.fund-box button{min-width:0;min-height:0;font-family:inherit;cursor:pointer}.fund-box [hidden]{display:none!important}.fund-box button:disabled{opacity:.45}
+.fund-msg{margin-bottom:12px;color:var(--text-main);font-size:.9rem;font-weight:800;line-height:1.5;word-break:keep-all}.fund-msg small{display:block;margin-top:3px;color:var(--text-sub);font-size:.74rem;font-weight:700}
+.fund-box .in{color:#1f6b45}.fund-box .out{color:#c0392b}
+.fund-tabs{display:flex;gap:5px;margin-bottom:6px}.fund-tabs button{flex:1;padding:8px 0;border:1px solid var(--line);border-radius:7px;background:#fff;color:var(--text-sub);font-size:.75rem;font-weight:800;white-space:nowrap}
+.fund-tabs button[aria-pressed=true]{border-color:var(--primary-gold);background:var(--primary-gold);color:#fff}
+.fund-label{display:block;margin:10px 0 4px;color:var(--text-sub);font-size:.72rem;font-weight:700;text-align:left}
+.fund-box input{box-sizing:border-box;display:block;width:100%;height:auto;min-height:42px;margin:4px 0 0;padding:9px;border:1px solid var(--line);border-radius:8px;background:#f7f9f8;color:var(--text-main);font-family:inherit;font-size:16px;font-weight:700;text-align:center;outline:none}.fund-box input:focus{border-color:var(--primary-gold)}
+.fund-quick{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:7px}.fund-quick button{padding:8px 0;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--text-main);font-size:.76rem;font-weight:700}
+.fund-kinds{display:flex;flex-wrap:wrap;gap:6px}.fund-kinds button{padding:6px 12px;border:1px solid var(--line);border-radius:999px;background:#fff;color:var(--text-main);font-size:.78rem;font-weight:700}
+.fund-kinds button[aria-pressed=true]{border-color:var(--primary-gold);background:var(--gold-light);color:var(--primary-gold)}
+.fund-preview{min-height:18px;margin:8px 0;font-size:.78rem;font-weight:800;color:var(--text-sub)}.fund-preview small{display:block;margin-top:2px;color:#c0392b;font-size:.68rem}
+.fund-btns{display:flex;gap:8px;margin-top:12px}.fund-btns button,.fund-again{flex:1;padding:11px;border:0;border-radius:8px;background:#f2f2ee;color:var(--text-main);font-size:.85rem;font-weight:800}
+.fund-btns .main{background:var(--primary-gold);color:#fff}.fund-btns .danger{background:#d9463b;color:#fff}
+.fund-again{width:100%;margin-top:8px;border:1px solid var(--primary-gold);background:#fff;color:var(--primary-gold);font-size:.82rem}
+/* 관리자 메뉴 */
+.admin-row{text-align:left;cursor:pointer}.admin-row:disabled{opacity:.45}
+.modal-body:has(>.admin-group){gap:0}.modal-body>.admin-group,.modal-body>.admin-state{margin-bottom:0}.modal-body>.admin-group:first-child{margin-top:0}

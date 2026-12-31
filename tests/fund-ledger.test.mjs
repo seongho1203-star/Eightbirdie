@@ -1,0 +1,9 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {fundEntries,fundStats,fundCalc,renderFundBody,calcKey} from '../public/fund-ledger.js';
+test('계산기는 왼쪽부터 차례로 셈하고 끝 연산자·0 나누기를 처리한다',()=>{assert.equal(fundCalc(['20000','+','20000','÷','2']),20000);assert.equal(fundCalc(['5','−']),5);assert.equal(fundCalc(['5','÷','0']),null);assert.equal(fundCalc([]),null);calcKey('C');for(const k of ['0','00','7','+','×','3','⌫','2','='])calcKey(k);assert.deepEqual(calcKey('8'),['148'])});
+const row=(id,amount,at,x={})=>({id,amount,item:'회비',memo:'',registrant:'신성호',registered_by:'g3',cancels_id:null,created_at:at,...x});
+test('취소·복구 줄을 원래 거래 한 줄로 합치고 잔액과 월별 통계를 맞춘다',()=>{
+ const s={balance:70000,features:{'feature:fund-restore:a':{kind:'fund-restore',entryId:'a',restoredId:'a2'},'feature:fund-memo:a':{kind:'fund-memo',memo:'<b>고침</b>',revision:1}},ledger:[row('fix',5000,'2027-01-02T00:00:00Z',{item:'잔액 정정'}),row('c2',30000,'2027-01-01T02:00:00Z',{cancels_id:'b',item:'취소 · 식사'}),row('a2',100000,'2027-01-01T01:00:00Z',{item:'복원 · 회비'}),row('c1',-100000,'2027-01-01T00:30:00Z',{cancels_id:'a'}),row('u',-35000,'2026-12-31T16:00:00Z',{item:'간식'}),row('b',-30000,'2026-12-20T00:00:00Z',{item:'식사'}),row('a',100000,'2026-12-10T00:00:00Z')]};
+ const x=fundEntries(s);assert.deepEqual(x.map(r=>[r.id,r.tail,!!r.void,r.balance]),[['fix','fix',false,70000],['u','u',false,65000],['b','b',true,null],['a','a2',false,100000]]);
+ const m=fundStats(x);assert.deepEqual([...m.keys()],['2027-01','2026-12']);assert.equal(m.get('2027-01').outK['간식'],35000);assert.equal(m.get('2027-01').in,0);assert.equal(m.get('2026-12').in,100000);assert.equal(m.get('2026-12').out,0);
+ const open=renderFundBody(s,'open'),view=renderFundBody(s,'view');assert(!open.includes('<b>고침</b>'));assert.match(open,/data-fl="void"/);assert.doesNotMatch(view,/data-fl="(void|add|unlock|memo)"/);assert.match(renderFundBody(s,'locked'),/data-fl="unlock"/);
+});

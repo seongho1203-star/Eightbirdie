@@ -11,3 +11,5 @@ test('비밀번호를 정하면 관리자 작업은 풀린 기기에서만 되�
 test('5번 틀리면 맞는 비밀번호도 잠시 막는다',async()=>{const f=await fixture();check(await f.req('admin/password',{password:'golf-1234'}));for(let i=0;i<5;i++)check(await f.req('admin/unlock',{password:'nope-'+i}),400);check(await f.req('admin/unlock',{password:'golf-1234'}),429)});
 test('비밀번호를 바꾸면 다른 기기의 풀림도 닫힌다',async()=>{const f=await fixture();check(await f.req('admin/password',{password:'golf-1234'}));const first=f.cookies.g3,second=(await f.req('login',{member:'g3'},'g3','')).cookie;
  check(await f.req('admin/unlock',{password:'golf-1234'},'g3',second));check(await f.req('admin/password',{password:'golf-5678'},'g3',second));check(await f.req('push/devices',null,'g3',first),423);check(await f.req('push/devices',null,'g3',second));});
+
+test('잠금을 누르면 이 기기만 바로 잠긴다',async()=>{const f=await fixture();check(await f.req('admin/password',{password:'golf-1234'}));check(await post(f));check(await f.req('admin/lock',{},'g1'),403);check(await post(f));check(await f.req('admin/lock',{}));check(await post(f),423);check(await f.req('admin/unlock',{password:'golf-1234'}));check(await post(f));});
