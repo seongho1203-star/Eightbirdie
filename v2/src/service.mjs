@@ -1,6 +1,6 @@
 import {IDS,PARS,RULES,fail,int,teamsValid,makeTargets,rankRound,nextTeams} from './rules.mjs';
 import {one,all,stmt,asserted,audit,commit,hash} from './db.mjs';
-import {admin} from './auth.mjs';
+import {admin,fundManager} from './auth.mjs';
 import {featureAction} from './features.mjs';
 import {LEAGUE_ACTIONS,leagueAction} from './league-actions.mjs';
 import {validatePlannedRound} from '../../public/schedules.js';
@@ -134,7 +134,7 @@ export async function action(db,a,body){
   if(d.confirmed!==true||typeof d.reason!=='string'||d.reason.trim().length<4)fail('재확정 확인과 사유가 필요합니다.');if(await one(db,'SELECT id FROM rounds WHERE seq>? LIMIT 1',r.seq))fail('후속 라운드 스냅샷이 있습니다. 소급 변경을 중단합니다.',409);
   q.push(...asserted(db,stmt(db,"UPDATE rounds SET status='ended',result_version=NULL,revision=revision+1 WHERE id=? AND revision=? AND status='finalized' AND NOT EXISTS(SELECT 1 FROM rounds x WHERE x.seq>rounds.seq)",r.id,d.revision)),audit(db,a,kind,r.id,{version:r.result_version},{status:'ended'},d.reason));
  }else if(kind==='fund.post'||kind==='fund.cancel'){
-  admin(a);let amount=d.amount,item=d.item,memo=d.memo||'',cancels=null;
+  fundManager(a);let amount=d.amount,item=d.item,memo=d.memo||'',cancels=null;
   if(kind==='fund.cancel'){const old=await one(db,'SELECT * FROM fund_ledger WHERE id=?',d.id);if(!old||old.cancels_id)fail('취소할 원 거래가 없습니다.');if(await one(db,'SELECT id FROM fund_ledger WHERE cancels_id=?',old.id))fail('이미 취소한 거래입니다.',409);amount=-old.amount;item='취소 · '+old.item;memo=d.reason;if(typeof memo!=='string'||memo.trim().length<4)fail('취소 사유가 필요합니다.');cancels=old.id}
   if(!Number.isInteger(amount)||!amount||Math.abs(amount)>1e9||typeof item!=='string'||!item.trim()||item.length>100||typeof memo!=='string'||memo.length>500)fail('부호 있는 정수 금액과 항목을 확인해 주세요.');
   const id=crypto.randomUUID();q.push(stmt(db,'INSERT INTO fund_ledger(id,amount,item,memo,registered_by,cancels_id) VALUES(?,?,?,?,?,?)',id,amount,item.trim(),memo,a.id,cancels),audit(db,a,kind,id,{}, {amount,item,cancels}));response.id=id;

@@ -1,5 +1,5 @@
 import {one,stmt,asserted,audit,hash} from './db.mjs';
-import {admin} from './auth.mjs';
+import {admin,fundManager} from './auth.mjs';
 import {IDS,fail,int} from './rules.mjs';
 import {scheduledRounds,validatePlannedRound} from '../../public/schedules.js';
 import {validatePastVisit,stampKey} from '../../public/passports.js';
@@ -52,10 +52,10 @@ export async function leagueAction(db,a,kind,d,current){
   q.push(...asserted(db,stmt(db,"UPDATE rounds SET revision=revision+1 WHERE id=? AND revision=? AND status IN ('open','ended') AND result_version IS NULL",r.id,r.revision)));
   await save('feature:round-cancel:'+r.id,{kind:'round-cancel',roundId:r.id,cancelled:kind==='round.cancel'});
  }else if(kind==='fund.memo'){
-  admin(a);const entry=current.ledger.find(l=>l.id===d.id);if(!entry)fail('장부 내역을 확인해 주세요.');if(typeof d.memo!=='string'||d.memo.length>500)fail('메모는 500자 이하로 입력해 주세요.');
+  fundManager(a);const entry=current.ledger.find(l=>l.id===d.id);if(!entry)fail('장부 내역을 확인해 주세요.');if(typeof d.memo!=='string'||d.memo.length>500)fail('메모는 500자 이하로 입력해 주세요.');
   await save('feature:fund-memo:'+d.id,{kind:'fund-memo',entryId:d.id,memo:d.memo.trim()});
  }else if(kind==='fund.restore'){
-  admin(a);const entry=current.ledger.find(l=>l.id===d.id),reversal=current.ledger.find(l=>l.cancels_id===d.id);if(!entry||!reversal||entry.cancels_id)fail('취소한 원본 장부를 확인해 주세요.',409);
+  fundManager(a);const entry=current.ledger.find(l=>l.id===d.id),reversal=current.ledger.find(l=>l.cancels_id===d.id);if(!entry||!reversal||entry.cancels_id)fail('취소한 원본 장부를 확인해 주세요.',409);
   if(current.features['feature:fund-restore:'+d.id])fail('이미 복원한 내역입니다.',409);if(d.confirmed!==true||typeof d.reason!=='string'||d.reason.trim().length<4)fail('복원 내용과 사유를 확인해 주세요.');
   const id=crypto.randomUUID();await save('feature:fund-restore:'+d.id,{kind:'fund-restore',entryId:d.id,restoredId:id});q.push(stmt(db,'INSERT INTO fund_ledger(id,amount,item,memo,registered_by) VALUES(?,?,?,?,?)',id,entry.amount,'복원 · '+entry.item,d.reason,a.id));
  }else if(kind==='season.final'){

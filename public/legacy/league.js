@@ -1,6 +1,8 @@
 export const MEMBERS=[['g1','이관교','남'],['g2','서승진','남'],['g3','신성호','남'],['g4','박승수','남'],['g5','심영선','여'],['g6','김지수','여'],['g7','김지명','여'],['g8','김영란','여']].map(([id,name,sex])=>({id,name,sex}));
 export const names=id=>MEMBERS.find(m=>m.id===id)?.name||'';
 export const IDS=MEMBERS.map(m=>m.id);
+// 공금 총무(심영선·김지수). 비밀번호 없이 공금 장부만 입력한다. 바꾸면 서버도 재배포해야 한다.
+export const FUND_MANAGERS=['g5','g6'];
 export const PARS=[4,4,3,5,4,4,3,4,5,4,4,3,5,4,4,3,4,5];
 export const blank=()=>({holes:Array(18).fill(null),total:null,back:null,last6:null,last3:null,last1:null,tie:null,mulligans:0});
 export function initial(){let year=new Intl.DateTimeFormat('en',{year:'numeric',timeZone:'Asia/Seoul'}).format(new Date());return {version:0,season:year,seasons:[year],rounds:[],ledger:[],photos:[],notices:[{id:'welcome',title:'에잇버디에 오신 것을 환영합니다',text:'우리 여덟 명의 새로운 리그가 시작됩니다. 첫 경기에서 어벤져스조와 어쩌냐조를 선발합니다.',date:new Date().toISOString(),kind:'공지'}],missions:[{id:'m1',title:'첫 버디의 주인공',type:'개인',metric:'birdie',target:1,round:'',done:[],active:true},{id:'m2',title:'파 수집가',type:'개인',metric:'par',target:5,round:'',done:[],active:true},{id:'m3',title:'8명이 만드는 버디',type:'협동',metric:'birdie',target:8,round:'',done:[],active:true},{id:'m4',title:'시즌 버디왕 도전',type:'경쟁',metric:'birdie',target:1,round:'',done:[],active:true}],rules:{dues:0,stroke:0,hole:0},awards:[],audit:[]}}
