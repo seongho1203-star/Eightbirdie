@@ -205,3 +205,6 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%;overflow-x:clip}body{ma
 /* 관리자 메뉴 */
 .admin-row{text-align:left;cursor:pointer}.admin-row:disabled{opacity:.45}
 .modal-body:has(>.admin-group){gap:0}.modal-body>.admin-group,.modal-body>.admin-state{margin-bottom:0}.modal-body>.admin-group:first-child{margin-top:0}
+
+/* 확인창 단추는 오른쪽 */
+.modal-body .actions{justify-content:flex-end}
