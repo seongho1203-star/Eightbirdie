@@ -351,6 +351,16 @@ const initialTab=new URL(location.href).searchParams.get('tab');if(tabs.some(t=>
 await window.eightbirdieStylesReady;
 await pull();if(state){showEntrance();await queue.flush();}setInterval(()=>{if(state&&!document.hidden&&!modal&&!busy&&!missionRolling&&!swiping&&navigator.onLine&&!preview)pull()},15000);
 window.addEventListener('storage',async ev=>{if(ev.key===MEMBER_KEY){entryGeneration++;entrance.reset();greeted=false;state=null;modal=null;await pull();if(state)showEntrance()}});
+// 새 버전이 받아지면 하던 일이 없을 때 스스로 한 번 새로고침한다. 홈 화면 앱은 껐다 켜지 않고 다시 펴지는 일이 많아, 앞으로 나올 때마다 새 버전을 확인한다.
+if('serviceWorker'in navigator&&!preview){
+ let updating=!navigator.serviceWorker.controller,checked=Date.now();
+ const idle=()=>!modal&&!busy&&!missionRolling&&!swiping&&!entrance.isOpen()&&!document.querySelector('.fund-dialog,.celebrate-overlay')&&!document.activeElement?.matches('input,select,textarea');
+ const reloadWhenIdle=()=>idle()?location.reload():setTimeout(reloadWhenIdle,1000);
+ // 처음 설치할 때의 신호(이전 버전이 없음)는 건너뛴다.
+ navigator.serviceWorker.addEventListener('controllerchange',()=>{if(updating){updating=false;return}updating=true;reloadWhenIdle()});
+ const check=()=>{if(document.hidden||!navigator.onLine||Date.now()-checked<60e3)return;checked=Date.now();navigator.serviceWorker.ready.then(reg=>reg.update()).catch(()=>{})};
+ document.addEventListener('visibilitychange',check);setInterval(check,5*60e3);
+}
 if('serviceWorker'in navigator&&!preview){navigator.serviceWorker.register('/sw.js',{updateViaCache:'none'}).then(()=>navigator.serviceWorker.ready).then(reg=>reg.active?.postMessage({type:'CACHE_ACHIEVEMENTS'})).catch(()=>{});window.addEventListener('online',()=>navigator.serviceWorker.ready.then(reg=>reg.active?.postMessage({type:'CACHE_ACHIEVEMENTS'})).catch(()=>{}))}
 
 root.addEventListener('focusin',ev=>{const el=ev.target;if(el.matches('[data-money],[data-donation]')&&!el.readOnly){el.select();const done=document.querySelector('#moneyDoneBar');if(done)done.style.display='block';}});
