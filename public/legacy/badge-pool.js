@@ -444,5 +444,5 @@ BADGE_GROUPS.find(g=>g.id==='life').items.push(
 BADGE_GROUPS.find(g=>g.id==='tier').items.push({id:'phoenixes',kind:'tier',icon:'trophy',name:'불사조 단골',unit:'불사조',count:'회',steps:[3,5,10],desc:'통산 불사조 계급 횟수'});
 BADGE_GROUPS.find(g=>g.id==='title').items.push({id:'upset',kind:'title',icon:'trending-up',name:'하극상',desc:'올해 직전 차수 상위 계급을 상대로 최다승'});
 BADGE_GROUPS.find(g=>g.id==='tease').items.push(
- {id:'compost1',kind:'life',tier:'tease',icon:'leaf',name:'거름 추락',cond:'거름 1회',desc:'처음으로 거름 계급'},
- {id:'compost2',kind:'life',tier:'tease',icon:'leaf',name:'거름 2연속',cond:'2경기 연속',desc:'2경기 연속 거름 계급'});
+ {id:'compost1',kind:'life',tier:'tease',icon:'leaf',name:'번데기 추락',cond:'번데기 1회',desc:'처음으로 번데기 계급'},
+ {id:'compost2',kind:'life',tier:'tease',icon:'leaf',name:'번데기 2연속',cond:'2경기 연속',desc:'2경기 연속 번데기 계급'});

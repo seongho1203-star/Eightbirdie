@@ -68,3 +68,10 @@
 - 뱃지 탭의 스탬프를 골프장 마크 도장(한 줄 3개), 아래에서 올라오는 방문 기록 창, NEW 표시, 방문 예정, 지난 방문 추가·삭제로 바꿨습니다. 화면은 `public/passport-view.js`, 계산과 입력 검사는 `public/passports.js`(서버 공용), 마크 목록은 `public/club-marks.js`입니다.
 - 지난 방문은 서버 기능 `passport.add`·`passport.delete`로 저장합니다(`feature:passport-past:*`, 회원 누구나). DB 구조 변경은 없습니다.
 - 여행 기능이 없어 JTFAG의 '관련 여행' 연결은 넣지 않았고, 새 골프장 마크 자동 수집도 없습니다. 마크가 없는 곳은 이름 앞 글자로 표시합니다.
+
+## 지렁이·번데기 계급 변경 (2026-12-31)
+
+- 7위 잡초를 지렁이, 8위 거름을 번데기로 변경했습니다. 사용자가 선택한 골프공 없는 파스텔 무광 피규어 두 장을 768×768 투명 WebP로 적용했습니다. 홈·라운드·개인 기록·뱃지 프로필·캐시 입장 화면과 계급 안내에서 새 이름과 그림을 표시합니다.
+- 관련 뱃지의 이름·조건·설명은 '번데기 추락'·'번데기 2연속'으로 바꿨습니다. 기존 획득 내역과 연결을 유지하기 위해 뱃지 ID `compost1`·`compost2`, 계급 이미지 경로 `weed.webp`·`compost.webp`는 그대로 사용합니다.
+- 서버 공용 계급 이름(`public/league-rules.js`)을 바꿨으므로 서버 배포용 `supabase/functions/api/bundle.js`도 다시 생성했습니다. **서버 재배포 필요:** 이 변경이 포함된 main 커밋으로 Supabase Edge Function `api`를 재배포해야 합니다. 이번 작업은 사용자가 지정한 GitHub main 반영 범위이며 서버 배포·운영 DB 변경·예전 ChatGPT 사이트 배포는 수행하지 않습니다.
+- 검증: `npm test` 189개, `npm run test:postgres` 75개 통과. `npm run assets:build`·`npm run build:function`·`npm run build:pages` 성공. 합성 `dev:local` 앱에서 두 WebP 응답과 첫 입장 HTML의 최신 명칭을 확인했으며, 캐시 입장·뱃지 프로필·기존 뱃지 식별자 보존 검증도 통과했습니다. 최적화한 그림은 앱 배경 위에서 육안 확인했습니다. 전체 앱의 기기 브라우저 검증이나 운영 기록을 사용하는 검증은 수행하지 않았습니다.

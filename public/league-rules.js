@@ -1,5 +1,5 @@
 export const IDS=Array.from({length:8},(_,i)=>'g'+(i+1));
-export const GRADES=['불사조','독수리','매','학','참새','병아리','잡초','거름'];
+export const GRADES=['불사조','독수리','매','학','참새','병아리','지렁이','번데기'];
 export const PARS=[4,4,3,5,4,4,3,4,5,4,4,3,5,4,4,3,4,5];
 export const RULES={version:'eightbirdie-v2-2026-12',handicap:'floor; seq4:1-3; seq5:1-4; seq6:1-5; seq7+:previous5',tie:'metric,lower-target; pre4:total,countback9,6,3,1; complete-tie:audited-admin',promotion:'A3,A4 exchange B1,B2 from completed seq2; next round only',rankMoney:0};
 export function fail(message,status=400,details){throw Object.assign(Error(message),{status,details})}

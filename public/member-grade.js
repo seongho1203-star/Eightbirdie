@@ -7,5 +7,5 @@ export function memberRank(state,id){
 export function memberGrade(state,id){return GRADES[memberRank(state,id)-1]||'계급 대기';}
 export function memberGradeArt(state,id){
  const rank=memberRank(state,id),file=['phoenix','eagle-trophy','falcon','crane','sparrow-folded','chick','weed','compost'][rank-1];
- return file?`<img class="eb-rank-art jtfag-rank rank-${rank}" src="/ranks/${file}.webp" width="52" height="52" alt="${GRADES[rank-1]}" decoding="async">`:`<span class="eb-rank-fallback rank-${rank||0}" style="--rank-size:52px" aria-label="${memberGrade(state,id)}">${({6:'🐥',7:'🌱',8:'🍂'})[rank]||'⛳'}</span>`;
+ return file?`<img class="eb-rank-art jtfag-rank rank-${rank}" src="/ranks/${file}.webp" width="52" height="52" alt="${GRADES[rank-1]}" decoding="async">`:`<span class="eb-rank-fallback rank-${rank||0}" style="--rank-size:52px" aria-label="${memberGrade(state,id)}">${({6:'🐥',7:'🪱',8:'🐛'})[rank]||'⛳'}</span>`;
 }

@@ -3,9 +3,9 @@
 export function bootEntrance(win=window,doc=document){
  if(win.__eightbirdieEntrance)return win.__eightbirdieEntrance;
  const key='eightbirdie_entrance',memberKey='eightbirdie_my_member';
- const grades=['불사조','독수리','매','학','참새','병아리','잡초','거름'];
+ const grades=['불사조','독수리','매','학','참새','병아리','지렁이','번데기'];
  const files=['phoenix','eagle-trophy','falcon','crane','sparrow-folded','chick','weed','compost'];
- const symbols=['🔥','🦅','🦅','🦢','🐦','🐥','🌱','🍂'];
+ const symbols=['🔥','🦅','🦅','🦢','🐦','🐥','🪱','🐛'];
  const themes=[
   ['🔥 불사조의 귀환!','#b3624c','#532c3e'],
   ['✨ 황제 귀환!','#b39135','#57411f'],
@@ -13,8 +13,8 @@ export function bootEntrance(win=window,doc=document){
   ['🦢 우아한 날개짓!','#8270b5','#43345f'],
   ['💦 앗!','#8e9b97','#43544e'],
   ['🐥 힘찬 첫걸음!','#b3954b','#5e4d27'],
-  ['🌱 다시 자라나는 힘!','#579366','#24523c'],
-  ['🍂 다음 비상을 위한 준비!','#a28368','#554033']
+  ['🪱 작지만 힘찬 도전!','#ad7298','#51334c'],
+  ['🐛 다음 비상을 위한 준비!','#ba8c55','#59412d']
  ];
  let overlay=null,timer=null,removal=null,shown=0,dismissed=false,previousFocus=null;
  const valid=p=>p&&/^g[1-8]$/.test(p.id)&&typeof p.name==='string'&&p.name.length>0&&(p.rank===null||Number.isInteger(p.rank)&&p.rank>=1&&p.rank<=8);
