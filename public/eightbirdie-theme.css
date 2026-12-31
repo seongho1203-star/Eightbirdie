@@ -218,3 +218,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%;overflow-x:clip}body{ma
 .modal-body>p:has(+.actions){white-space:pre-line;line-height:1.6}
 .pair-row.win+.pair-row.win{margin-top:4px}
 .jt-screen .msn-card .msn-row.pair-log{display:flex;align-items:center;justify-content:space-between;gap:10px}.pair-log .m{flex:1}.pair-log .msn-state{flex:none}
+/* 아이폰은 알약이 움직이기 시작할 때 그 위의 글자를 새 층으로 옮기며 잠깐 비운다. 처음부터 끝까지 같은 층에 둔다. */
+.top-bar{-webkit-transform:translateZ(0);transform:translateZ(0)}
+.page-switch-thumb{will-change:transform}
+.page-switch .page-tab,.page-switch .page-tab:active{-webkit-transform:translateZ(0)!important;transform:translateZ(0)!important;-webkit-backface-visibility:hidden;backface-visibility:hidden;transition:none}
