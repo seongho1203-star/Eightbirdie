@@ -75,3 +75,11 @@
 - 관련 뱃지의 이름·조건·설명은 '번데기 추락'·'번데기 2연속'으로 바꿨습니다. 기존 획득 내역과 연결을 유지하기 위해 뱃지 ID `compost1`·`compost2`, 계급 이미지 경로 `weed.webp`·`compost.webp`는 그대로 사용합니다.
 - 서버 공용 계급 이름(`public/league-rules.js`)을 바꿨으므로 서버 배포용 `supabase/functions/api/bundle.js`도 다시 생성했습니다. **서버 재배포 완료:** 커밋 `c53e180`으로 Supabase Edge Function `api` 버전 6을 배포하고 운영 사이트에서 확인했습니다. 운영 DB 변경과 예전 ChatGPT 사이트 배포는 하지 않았습니다.
 - 검증: `npm test` 189개, `npm run test:postgres` 75개 통과. `npm run assets:build`·`npm run build:function`·`npm run build:pages` 성공. 합성 `dev:local` 앱에서 두 WebP 응답과 첫 입장 HTML의 최신 명칭을 확인했으며, 캐시 입장·뱃지 프로필·기존 뱃지 식별자 보존 검증도 통과했습니다. 최적화한 그림은 앱 배경 위에서 육안 확인했습니다. 전체 앱의 기기 브라우저 검증이나 운영 기록을 사용하는 검증은 수행하지 않았습니다.
+
+## 미션을 8명·2개 조 기준으로 조정
+
+- 조 미션 7종을 추가했습니다. 둘째 미션 자리에 멤버 미션과 섞여 약 3분의 1 비율로 나옵니다. 정의는 `mission-pool.js`의 `team: true`, 비율은 `club-features.js`의 `TEAM_SHARE`입니다.
+- 고정 숫자 미션 12종(89타 이하, 둘 다 95타 이하 등)을 각자의 최근 5경기까지 평균에 맞춘 미션으로 바꿨습니다. 목표 숫자는 받는 순간 기록(`n`)에 고정합니다. 예전 정의는 `retired: true`로 남겨 과거 기록 판정에만 씁니다.
+- 거의 성공할 수 없는 ★★★ 7종과, 실력 보정 결과가 ★1~★3을 벗어나는 미션은 나올 확률을 낮췄습니다.
+- 실력 평균이 시즌이 바뀌면 비워지던 것을 고쳐, 2027년 2차에도 2026년 1차 기록을 씁니다.
+- `public/`과 `public/legacy/`의 `mission-pool.js`는 같은 파일이어야 합니다. DB 구조·기존 기록 변경은 없습니다.

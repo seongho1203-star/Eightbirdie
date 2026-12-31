@@ -21,7 +21,7 @@ test('세션 재접속과 만료 후 이름 복원, 이름 변경 후 자동 재
 test('8명 미션 수령을 각각 저장하고 재접속 시 원본 기록과 함께 복원',async()=>{
  const f=await fixture(),r=await f.create(),original=f.sqlite.prepare("SELECT payload_json FROM legacy_records WHERE source_key='club-envelope'").get().payload_json;
  const out=await Promise.all(IDS.map(id=>f.act('mission.draw',{roundId:r.id},id)));out.forEach(x=>check(x));
- const s=toClubState(await f.get());for(const id of IDS){const rec=s.missionDraws[r.id][id];assert.equal(rec.slots.length,2);assert(!rec.slots[0].who);assert(rec.slots[1].who&&rec.slots[1].who!==id);assert(rec.slots.reduce((n,m)=>n+m.lv,0)>=3);assert(rec.slots.reduce((n,m)=>n+m.lv,0)<=4);assert.equal(missionResults(s,s.rounds.at(-1),id).length,2)}
+ const s=toClubState(await f.get());for(const id of IDS){const rec=s.missionDraws[r.id][id];assert.equal(rec.slots.length,2);assert(!rec.slots[0].who&&!rec.slots[0].team);assert(rec.slots[1].team||rec.slots[1].who&&rec.slots[1].who!==id);assert(rec.slots.reduce((n,m)=>n+m.lv,0)>=3);assert(rec.slots.reduce((n,m)=>n+m.lv,0)<=4);assert.equal(missionResults(s,s.rounds.at(-1),id).length,2)}
  assert.equal(f.sqlite.prepare("SELECT payload_json FROM legacy_records WHERE source_key='club-envelope'").get().payload_json,original);
  check(await f.act('mission.draw',{roundId:r.id},'g1'),409);check(await f.act('mission.draw',{roundId:r.id,member:'g2'},'g1'),403);f.sqlite.close();
 });

@@ -20,7 +20,7 @@ export async function rollMission({boxes,finals,loadFinals,who=finals?.map(x=>!!
  if(reduce||!boxes.length||boxes.some(x=>!x)||boxes.length!==who.length){try{return await load();}finally{button?.removeAttribute('aria-busy');}}
  let confirmed=!loadFinals,frame1,frame2,timer,finished=false;
  const strips=boxes.map((box,k)=>{
-  const height=Math.max(28,Math.round(box.getBoundingClientRect().height)),win=Math.round(height*1.5),pad=Math.round((win-height)/2),pool=definitions.filter(d=>!!d.who===!!who[k]).map(d=>d.text.replaceAll('{T}','○○')),strip=document.createElement('span');
+  const height=Math.max(28,Math.round(box.getBoundingClientRect().height)),win=Math.round(height*1.5),pad=Math.round((win-height)/2),pool=definitions.filter(d=>!!(d.who||d.team)===!!who[k]).map(d=>d.text.replaceAll('{T}','○○')),strip=document.createElement('span');
   strip.className='reel-strip';strip.style.lineHeight=height+'px';strip.style.transform='translateY('+pad+'px)';
   for(const text of reelItems(finals?.[k]?.text||'미션 확인 중…',pool)){const item=document.createElement('span');item.className='reel-it';item.style.height=height+'px';item.textContent=text;strip.append(item);}
   box.classList.add('reel-host');box.setAttribute('aria-busy','true');box.replaceChildren(strip);box.style.height=win+'px';box.style.margin=-pad+'px 0';

@@ -1,5 +1,5 @@
 import {IDS,names,rounds,complete,total,compare,holes,stats,balance} from './league.js';
-import {MISSION_DEFS,SPECIAL_MISSION_DEFS} from './mission-pool.js';
+import {MISSION_DEFS,MISSION_BY_ID,SPECIAL_MISSION_DEFS} from './mission-pool.js';
 export {MISSION_DEFS,SPECIAL_MISSION_DEFS};
 import {collectClubBadges,badgeTitleHolders} from './badge-engine.js';
 export function normalizeClub(s){const clean=r=>({dues:r?.dues||0,stroke:r?.stroke||0,hole:r?.hole||0});return {...s,rules:clean(s.rules),rounds:s.rounds.map(r=>({...r,...(r.moneyRules?{moneyRules:clean(r.moneyRules)}:{})})),awards:s.awards,roundMoney:s.roundMoney||{},diffReasons:s.diffReasons||{},missionDraws:s.missionDraws||{},mulliganUses:s.mulliganUses||{},merit:s.merit||{}}}
@@ -13,28 +13,47 @@ export function fundBalance(s){return balance(s)}
 export function moneyCheck(s,r){const values=r.attendees.map(id=>roundMoney(s,r,id)),done=values.filter(m=>m.settled).length,sum=values.reduce((a,m)=>a+m.stroke,0),reason=s.diffReasons?.[r.id]||{},explained=sum<0?['tip','near','other'].reduce((a,k)=>a+(Number(reason[k])||0),0):0;return {done,total:values.length,sum,explained,rest:sum+explained,ready:roundScored(r)&&done===values.length,scored:roundScored(r)}}
 export function personalBestUpdates(s,r){return r.attendees.flatMap(id=>{const score=total(r.scores[id]),prior=s.rounds.filter(x=>x.id!==r.id&&(x.date<r.date||x.date===r.date&&x.seq<r.seq)&&x.attendees.includes(id)).map(x=>total(x.scores[id])).filter(x=>x!==null);if(score===null||!prior.length)return [];const previous=Math.min(...prior);return score<previous?[{id,previous,score}]:[]})}
 export const holeData=(r,id)=>r?.scores[id]?.holes?.length===18&&r.scores[id].holes.every(n=>Number.isInteger(n)&&n>0)?{par:r.pars,rel:r.scores[id].holes.map((n,i)=>n-r.pars[i])}:null;
-const poolById=Object.fromEntries(MISSION_DEFS.map(m=>[m.id,m]));
-const missionText=(text,who)=>{let name=names(who),last=name.charCodeAt(name.length-1),withWord=(last-44032)%28?'과':'와';return text.replaceAll('{T}와',name+withWord).replaceAll('{T}',name)};
-export const missionKind=d=>!d.who?'개인':d.id.startsWith('vs')?'경쟁':d.id.startsWith('duo')?'협동':'응원';
+const missionText=(text,who)=>{if(!who)return text;let name=names(who),last=name.charCodeAt(name.length-1),withWord=(last-44032)%28?'과':'와';return text.replaceAll('{T}와',name+withWord).replaceAll('{T}',name)};
+export const missionKind=d=>d.team?'조':!d.who?'개인':d.id.startsWith('vs')?'경쟁':d.id.startsWith('duo')?'협동':'응원';
+const teamsOf=(r,id)=>{const a=r.teams?.a||[],b=r.teams?.b||[];return a.includes(id)?[a,b]:b.includes(id)?[b,a]:[[],[]]};
+function teamRecord(r,id){const [mine,other]=teamsOf(r,id),h=Object.fromEntries([...mine,...other].map(m=>[m,holeData(r,m)]));return {id,mine,other,h,targets:r.targets||{},rank:r.result?.standings?.find(x=>x.id===id)?.rank??null,ready:mine.length===4&&other.length===4&&Object.values(h).every(Boolean)}}
 export function missionResults(s,r,id){
  const rec=s.missionDraws?.[r.id]?.[id];if(!rec)return [];
- return rec.slots.map(slot=>{let def=poolById[slot.id],h=holeData(r,id),o=slot.who?holeData(r,slot.who):null,ready=!!h&&(!slot.who||!!o),result=ready?def.judge(h,o,slot):null;
- return {...slot,title:missionText(def.text,slot.who),how:def.how,kind:missionKind(def),ready,ok:result?.ok??null,got:missionText(result?.got||'18홀 기록을 기다립니다.',slot.who)};});
+ return rec.slots.map(slot=>{let def=MISSION_BY_ID[slot.id],h=holeData(r,id),o=slot.who?holeData(r,slot.who):null,ready=!!h&&(!slot.who||!!o),result=null;
+ if(def.team){const t=teamRecord(r,id);ready=def.final?t.rank!==null:t.ready;if(ready)result=def.judge(t,slot)}else if(ready)result=def.judge(h,o,slot);
+ return {...slot,title:missionText(def.title?.(slot)??def.text,slot.who),how:def.how,kind:missionKind(def),ready,ok:result?.ok??null,got:missionText(result?.got||(def.final&&h?'결과 확정을 기다립니다.':def.team?'8명의 18홀 기록을 기다립니다.':'18홀 기록을 기다립니다.'),slot.who)};});
 }
 export function specialPoints(r,id){let h=holeData(r,id);if(!h||!r.attendees.includes(id))return [];return SPECIAL_MISSION_DEFS.map(m=>({...m,count:m.count(h)})).filter(m=>m.count>0).map(m=>({id:m.id,text:m.text,points:m.count*m.pts,count:m.count}))}
 export function missionWallet(s,id,season=null){let gained=0,spent=0,successes=0;for(let r of s.rounds){if(season&&r.season!==season)continue;let rec=s.missionDraws?.[r.id]?.[id];for(let m of missionResults(s,r,id))if(m.ok){gained+=m.lv;successes++}gained+=specialPoints(r,id).reduce((a,m)=>a+m.points,0);if(rec?.redrawn)spent+=2;spent+=5*(s.mulliganUses?.[r.id]?.includes(id)?1:0)}return {gained,spent,points:Math.max(0,gained-spent),tickets:Math.floor(Math.max(0,gained-spent)/5),successes}}
 const randomPick=list=>{if(!list.length)throw Error('미션 후보가 없습니다.');let n=crypto.getRandomValues(new Uint32Array(1))[0]/4294967296,total=list.reduce((a,x)=>a+(x.w||1),0),sum=0;return list.find(x=>(sum+=x.w||1)>n*total)||list.at(-1)};
-// 실력 보정: 확정된 최근 5경기까지의 평균(기록이 하나만 있어도 사용)으로 별을 조정한다.
-// 타수 차가 4타 이상이면 한 단계, 12타 이상이면 두 단계다. 별은 받는 순간 기록에 고정된다.
-function candidates(s,r,id){
- const prior=complete(s,r.season).filter(x=>x.seq<r.seq),skill=Object.fromEntries(IDS.map(m=>{let v=prior.filter(x=>x.attendees.includes(m)).slice(-5).map(x=>total(x.scores[m]));return [m,v.length?Math.floor(v.reduce((a,b)=>a+b,0)/v.length):null]})),full=prior.filter(x=>x.attendees.includes(id)).length>=5;
- const valid=IDS.filter(m=>skill[m]!==null),avg=valid.length?valid.reduce((a,m)=>a+skill[m],0)/valid.length:null;
- return MISSION_DEFS.flatMap(def=>(def.who?r.attendees.filter(m=>m!==id):[null]).flatMap(who=>{if(def.average&&(skill[id]===null||!full))return [];let adj=0;
- if(!def.fair&&avg!==null&&skill[id]!==null&&(!who||skill[who]!==null)){let x=!who?(skill[id]-avg)*2:def.id.startsWith('vs')?skill[id]-skill[who]:def.id.startsWith('duo')?((skill[id]+skill[who])/2-avg)*2:(skill[who]-avg)*2;adj=Math.sign(x)*(Math.abs(x)>=12?2:Math.abs(x)>=4?1:0)}
- return [{id:def.id,who,lv:Math.max(1,Math.min(3,def.lv+adj)),w:def.w,...(def.average?{avg:skill[id]}:{})}]}));
+// 실력 기준: 확정된 최근 5경기까지의 평균(기록이 하나만 있어도 사용). 시즌이 바뀌어도 이어진다.
+function baselines(s,r){
+ const prior=s.rounds.filter(x=>x.result&&x.seq<r.seq).sort((a,b)=>a.seq-b.seq),mean=list=>list.reduce((a,b)=>a+b,0)/list.length;
+ return Object.fromEntries(IDS.map(m=>{const rr=prior.filter(x=>x.attendees.includes(m)&&total(x.scores[m])!==null).slice(-5);if(!rr.length)return [m,null];
+ const hs=rr.map(x=>holeData(x,m)).filter(Boolean),count=pred=>hs.length?mean(hs.map(h=>h.rel.filter(pred).length)):null;
+ return [m,{games:rr.length,gross:mean(rr.map(x=>total(x.scores[m]))),par:count(v=>v<=0),dbl:count(v=>v>=2),tri:count(v=>v>=3)}]}));
 }
-export function drawMissions(s,r,id){let choices=candidates(s,r,id),pairs=choices.filter(c=>c.who).flatMap(b=>choices.filter(a=>!a.who&&a.lv+b.lv>=3&&a.lv+b.lv<=4).map(a=>({a,b,w:a.w*b.w})));let pair=randomPick(pairs);return {at:new Date().toISOString(),slots:[pair.a,pair.b],redrawn:false}}
-export function redrawMission(s,r,id,index){let rec=s.missionDraws?.[r.id]?.[id];if(!rec||rec.redrawn)throw Error('다시 뽑기는 라운드당 한 번 가능합니다.');if(missionWallet(s,id).points<2)throw Error('다시 뽑기에는 포인트 2점이 필요합니다.');if(![0,1].includes(index))throw Error('다시 뽑을 미션을 선택해 주세요.');let keep=rec.slots[1-index],old=rec.slots[index],options=candidates(s,r,id).filter(c=>!!c.who===!!old.who&&c.id!==old.id&&c.lv+keep.lv>=3&&c.lv+keep.lv<=4);rec.slots[index]=randomPick(options);rec.redrawn=true;rec.redrawnAt=new Date().toISOString();}
+// 별 보정: 타수 차가 4타 이상이면 한 단계, 12타 이상이면 두 단계. 별과 목표 숫자는 받는 순간 기록에 고정된다.
+const starStep=x=>Math.sign(x)*(Math.abs(x)>=12?2:Math.abs(x)>=4?1:0),starOf=(lv,x)=>Math.max(1,Math.min(3,lv+starStep(x)));
+// 보정한 별이 ★1~★3을 벗어나면 그 사람에게 너무 쉽거나 어려운 미션이라 드물게 나온다.
+const rare=(lv,x)=>{const n=lv+starStep(x);return n<1||n>3?.25:1};
+const TEAM_SHARE=1/3; // 둘째 미션이 조 미션일 비율
+function candidates(s,r,id){
+ const base=baselines(s,r),skill=Object.fromEntries(IDS.map(m=>[m,base[m]?Math.floor(base[m].gross):null])),valid=IDS.filter(m=>skill[m]!==null),avg=valid.length?valid.reduce((a,m)=>a+skill[m],0)/valid.length:null;
+ const out=MISSION_DEFS.filter(d=>!d.team).flatMap(def=>(def.who?r.attendees.filter(m=>m!==id):[null]).flatMap(who=>{
+ if(def.average&&(base[id]?.games||0)<5)return [];let lv=def.lv,w=def.w,extra=def.average?{avg:skill[id]}:{};
+ if(def.goal){if(!base[id]||!base[who||id])return [];extra=def.goal(base[who||id],base[id]);if(!extra)return [];}
+ if(!def.fair&&avg!==null&&skill[id]!==null&&(!who||skill[who]!==null)){const x=!who?(skill[id]-avg)*2:def.id.startsWith('vs')?skill[id]-skill[who]:def.id.startsWith('duo')?((skill[id]+skill[who])/2-avg)*2:(skill[who]-avg)*2;w*=rare(lv,x);lv=starOf(lv,x)}
+ return [{id:def.id,who,lv,w,...extra}]}));
+ const [mine,other]=teamsOf(r,id);if(mine.length!==4||other.length!==4)return out;
+ const last=s.rounds.filter(x=>x.result?.standings?.length&&x.seq<r.seq).sort((a,b)=>a.seq-b.seq).at(-1),ctx={id,mine,other,base,skill,seq:r.seq,lastRank:last?.result.standings.find(x=>x.id===id)?.rank??null};
+ const teams=MISSION_DEFS.filter(d=>d.team).flatMap(def=>{const extra=def.goal?def.goal(ctx):{};if(!extra)return [];const x=def.edge&&valid.length===IDS.length?def.edge(ctx):0;return [{id:def.id,who:null,team:true,lv:starOf(def.lv,x),w:def.w*rare(def.lv,x),...extra}]});
+ const sum=list=>list.reduce((n,x)=>n+x.w,0),scale=sum(out.filter(x=>x.who))*TEAM_SHARE/(1-TEAM_SHARE)/sum(teams);
+ return [...out,...teams.map(x=>({...x,w:x.w*scale}))];
+}
+const second=x=>!!(x.who||x.team);
+export function drawMissions(s,r,id){let choices=candidates(s,r,id),pairs=choices.filter(second).flatMap(b=>choices.filter(a=>!second(a)&&a.lv+b.lv>=3&&a.lv+b.lv<=4).map(a=>({a,b,w:a.w*b.w})));let pair=randomPick(pairs);return {at:new Date().toISOString(),slots:[pair.a,pair.b],redrawn:false}}
+export function redrawMission(s,r,id,index){let rec=s.missionDraws?.[r.id]?.[id];if(!rec||rec.redrawn)throw Error('다시 뽑기는 라운드당 한 번 가능합니다.');if(missionWallet(s,id).points<2)throw Error('다시 뽑기에는 포인트 2점이 필요합니다.');if(![0,1].includes(index))throw Error('다시 뽑을 미션을 선택해 주세요.');let keep=rec.slots[1-index],old=rec.slots[index],options=candidates(s,r,id).filter(c=>second(c)===second(old)&&c.id!==old.id&&c.lv+keep.lv>=3&&c.lv+keep.lv<=4);rec.slots[index]=randomPick(options);rec.redrawn=true;rec.redrawnAt=new Date().toISOString();}
 export function seasonTitles(s){return badgeTitleHolders(s).map(t=>({title:t.title,ids:t.holders,icon:t.icon}))}
 export function badgeCollection(s,id){return collectClubBadges(s,id)}
 export function computeSeasonAwards(s){
